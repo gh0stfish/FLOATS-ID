@@ -150,7 +150,7 @@ kbd{font:600 10px ui-monospace,monospace;color:var(--mut);border:1px solid var(-
 .feat{position:relative;overflow:hidden;min-height:340px;border:1px solid var(--line);margin-bottom:24px;display:flex;align-items:flex-end}
 .feat .art{position:absolute;inset:0}
 .feat .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,6,10,.95) 0%,rgba(7,6,10,.7) 45%,transparent 75%),linear-gradient(0deg,rgba(7,6,10,.9),transparent 50%)}
-.feat .body{position:relative;padding:34px;max-width:560px}
+.feat .body{position:relative;padding:34px;max-width:620px;min-width:0}
 .feat .eyebrow{font:600 12px 'Barlow';letter-spacing:.2em;text-transform:uppercase;color:var(--pur2);margin-bottom:10px}
 .feat h2{font-size:76px;line-height:.9;letter-spacing:.06em}
 .feat p{color:#c6bedb;margin:12px 0 22px;max-width:440px}
@@ -160,6 +160,27 @@ kbd{font:600 10px ui-monospace,monospace;color:var(--mut);border:1px solid var(-
 .feat .chips b{display:block;font:700 22px/1.1 'Barlow Condensed',sans-serif;color:var(--txt)}
 
 /* Generated game art */
+.rep{background:radial-gradient(circle,rgba(242,239,233,.10) 1.2px,transparent 1.6px) 0 0/9px 9px,radial-gradient(ellipse at 70% 40%,#3a0610,transparent 65%),#0a0a0b}
+.rep::before{content:"";position:absolute;left:-15%;right:-15%;top:50%;height:16%;background:linear-gradient(90deg,#6a0414,#d0142c 40%,#ff2a44);transform:rotate(-16deg);box-shadow:0 0 40px rgba(208,20,44,.5)}
+.rep::after{content:"";position:absolute;left:50%;top:14%;height:64%;aspect-ratio:100/120;transform:translateX(-50%);background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'><g fill='none' stroke='%23f2efe9' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'><circle cx='48' cy='16' r='9'/><path d='M49 25 53 64M50 35 31 47 20 40M50 35 70 43 80 30M53 64 38 88 28 112M53 64 68 87 80 110'/></g><path d='M80 30 99 0' stroke='%23ff2a44' stroke-width='4' stroke-linecap='round'/></svg>") center/contain no-repeat;filter:drop-shadow(4px 4px 0 #d0142c)}
+.feat .rep::after,.gd-hero .rep::after{left:auto;right:12%;transform:none;top:10%;height:80%}
+.gcard .rep~.ttl{font-family:Impact,'Barlow Condensed',sans-serif;font-size:21px;letter-spacing:.04em;text-shadow:3px 3px 0 #d0142c}
+.feat-dots{position:absolute;right:24px;bottom:22px;display:flex;gap:8px;z-index:2}
+.feat-dots button{width:28px;height:4px;padding:0;background:rgba(255,255,255,.25);transition:background .2s,width .2s}
+.feat-dots button.on{background:var(--pur2);width:44px}
+.feat .body{transition:opacity .25s}
+.feat.swap .body{opacity:0}
+.recent{display:flex;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.recent:last-child{border:0}
+.recent .thumb{position:relative;overflow:hidden;width:64px;aspect-ratio:3/4;border:1px solid var(--line);flex:none}
+.recent div:nth-child(2){flex:1;min-width:0}
+.recent b{display:block;font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.ctl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;align-items:center}
+.ctl kbd{font-size:11px;padding:2px 6px;justify-self:start}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.modes div{padding:14px;background:var(--p2);border:1px solid var(--line)}
+.modes b{display:block;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}
+.modes span{font-size:13px;color:var(--mut)}
 .hyp{background:
   radial-gradient(ellipse 60% 45% at 72% 42%,rgba(var(--rgb),.55),transparent 70%),
   radial-gradient(circle at 72% 40%,#fff 0 2px,transparent 3px),
@@ -213,7 +234,8 @@ kbd{font:600 10px ui-monospace,monospace;color:var(--mut);border:1px solid var(-
 .empty{padding:26px 10px;text-align:center;color:var(--mut);font-size:14px}
 
 /* Milestones */
-.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
+.ach{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(min-width:1200px){.ach{grid-template-columns:repeat(8,1fr)}}
 .a{text-align:center;font-size:11px;color:var(--mut);line-height:1.25}
 .a div{aspect-ratio:1;display:grid;place-items:center;background:linear-gradient(160deg,rgba(var(--rgb),.35),#120a24);border:1px solid var(--pur);color:#fff;margin-bottom:6px;position:relative}
 .a div .ic{width:40%;height:40%}
@@ -318,14 +340,14 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
 .stats{grid-template-columns:1fr 1fr}
 .grid2{grid-template-columns:1fr}
 .banner .gf{right:20px;width:90px;height:90px}
-.feat{min-height:300px}.feat .body{padding:22px}.feat h2{font-size:52px}
+.feat{min-height:300px}.feat .body{padding:22px 22px 40px}.feat h2{font-size:clamp(28px,9vw,52px)!important}.feat-dots{bottom:18px;left:22px;right:auto}.stat .ic{display:none}
 .feat .shade{background:linear-gradient(0deg,rgba(7,6,10,.97) 20%,rgba(7,6,10,.5) 70%,transparent)}
 .gd-bar h1{font-size:44px}
 .ach{grid-template-columns:repeat(4,1fr);gap:8px}
 .crumbs span{display:none}.stat b{font-size:32px}.stat .ic{width:18px;height:18px}
 .pref{flex-direction:column;align-items:flex-start}
 }
-@media(max-width:520px){.lib{grid-template-columns:1fr 1fr;gap:12px}.gcard .poster .ttl{font-size:18px;left:10px;bottom:10px}.who h2{font-size:32px}.pane-hd h1{font-size:32px}}
+@media(max-width:520px){.modes{grid-template-columns:1fr}.lib{grid-template-columns:1fr 1fr;gap:12px}.gcard .poster .ttl{font-size:18px;left:10px;bottom:10px}.who h2{font-size:32px}.pane-hd h1{font-size:32px}}
 </style>
 </head>
 <body>
@@ -465,22 +487,10 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
           <div><h1 id="greet">Welcome back</h1><p id="greet-sub">Here's where you left off.</p></div>
         </div>
 
-        <div class="feat">
-          <div class="art hyp"></div><div class="shade"></div>
-          <div class="body">
-            <div class="eyebrow" id="feat-eyebrow">Continue playing</div>
-            <h2>Hyperton</h2>
-            <p id="feat-line">Your Floats ID keeps your Hyperton run synced across browsers and devices.</p>
-            <div class="acts">
-              <button class="btn lg" onclick="openHypertonPreviewModal()"><span class="ic" data-ic="play"></span><span id="feat-play">Play</span></button>
-              <button class="btn ghost" onclick="openGame('hyperton')">Details</button>
-            </div>
-            <div class="chips">
-              <div><b id="feat-level">1</b>Run level</div>
-              <div><b id="feat-stage">None</b>Checkpoint</div>
-              <div><b id="feat-time">0m</b>Logged time</div>
-            </div>
-          </div>
+        <div class="feat" id="feat">
+          <div class="art" id="feat-art"></div><div class="shade"></div>
+          <div class="body" id="feat-body"></div>
+          <div class="feat-dots" id="feat-dots"></div>
         </div>
 
         <div class="stats">
@@ -521,6 +531,7 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
 
       <!-- GAME DETAIL -->
       <section id="pane-game" class="pane hidden">
+       <div id="gd-hyperton">
         <div class="gd-hero"><div class="art hyp"></div><div class="shade"></div></div>
         <div class="gd-bar">
           <h1>Hyperton</h1>
@@ -568,6 +579,69 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
             <div class="ach" id="ach-full"></div>
           </div>
         </div>
+       </div>
+
+       <div id="gd-repercussion" class="hidden">
+        <div class="gd-hero"><div class="art rep"></div><div class="shade"></div></div>
+        <div class="gd-bar">
+          <h1 style="font-family:Impact,'Barlow Condensed',sans-serif;text-shadow:4px 4px 0 #d0142c">Repercussion</h1>
+          <button class="btn lg" onclick="openLaunch('repercussion')"><span class="ic" data-ic="play"></span><span id="rd-play">Play</span></button>
+        </div>
+        <div class="subtabs" id="rd-tabs">
+          <button class="on" data-t="overview" onclick="setRepTab('overview')">Overview</button>
+          <button data-t="progress" onclick="setRepTab('progress')">Progress</button>
+          <button data-t="controls" onclick="setRepTab('controls')">Controls</button>
+        </div>
+        <div id="rt-overview" class="cols">
+          <div class="panel">
+            <h3>About</h3>
+            <p class="sm" style="font-size:15px;margin:10px 0 4px;line-height:1.6">A stick-figure weapon fighting game for the browser. Vharzun, The Collector, sends ten of his twenty champions at you in a shuffled gauntlet, then steps into the ring himself. Every champion you beat joins your collection for good, along with their weapon.</p>
+            <div class="modes">
+              <div><b>Campaign</b><span>Ten champions, then Vharzun. Continue keeps your roster.</span></div>
+              <div><b>Versus</b><span>Any unlocked fighter against the AI. Pick arena, difficulty and rounds.</span></div>
+              <div><b>Collection</b><span>Every champion, weapon, style and special ability.</span></div>
+              <div><b>Settings</b><span>Audio, screen shake, performance and touch control layout.</span></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Info</h3>
+            <div class="row"><span>Genre</span><span>Weapon fighting</span></div>
+            <div class="row"><span>Platform</span><span>Browser · mobile-first</span></div>
+            <div class="row"><span>Orientation</span><span>Landscape</span></div>
+            <div class="row"><span>Roster</span><span>2 starters · 20 champions · 1 boss</span></div>
+            <div class="row"><span>Saves</span><span>In the game's browser storage</span></div>
+          </div>
+        </div>
+        <div id="rt-progress" class="hidden">
+          <div class="panel">
+            <div class="ph"><h3>Progress on this device</h3><span class="badge mut" id="rp-badge">No save found</span></div>
+            <div id="rp-body"></div>
+          </div>
+        </div>
+        <div id="rt-controls" class="hidden cols" style="grid-template-columns:1fr 1fr">
+          <div class="panel">
+            <h3 style="margin-bottom:16px">Keyboard</h3>
+            <div class="ctl">
+              <kbd>W A S D</kbd><span>Move (W/S move in depth)</span>
+              <kbd>Space</kbd><span>Jump</span>
+              <kbd>J</kbd><span>Light attack</span>
+              <kbd>K</kbd><span>Heavy attack</span>
+              <kbd>L</kbd><span>Block</span>
+              <kbd>I</kbd><span>Grab</span>
+              <kbd>Esc / P</kbd><span>Pause</span>
+            </div>
+          </div>
+          <div class="panel">
+            <h3 style="margin-bottom:16px">Touch</h3>
+            <div class="ctl">
+              <kbd>D-pad</kbd><span>Up and down move in depth</span>
+              <kbd>Up ×2</kbd><span>Jump</span>
+              <kbd>← ×2 / → ×2</kbd><span>Dash</span>
+              <kbd>Buttons</kbd><span>Light, Heavy, Block, Grab</span>
+            </div>
+          </div>
+        </div>
+       </div>
       </section>
 
       <!-- PROFILE -->
@@ -579,7 +653,7 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
             <div class="who">
               <h2><span id="header-display-name">Player</span><span class="sid mono" id="header-system-id">FLT-00000</span></h2>
               <div class="meta"><span id="header-username-tag" class="mono" style="color:var(--pur2)"></span><span id="header-bio"></span></div>
-              <div class="counts"><span><b id="count-games">1</b>Game</span><span><b id="count-ms">0</b>Milestones</span><span><b id="count-since">--</b>Member since</span></div>
+              <div class="counts"><span><b id="count-games">2</b>Games</span><span><b id="count-ms">0</b>Milestones</span><span><b id="count-since">--</b>Member since</span></div>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn alt" onclick="copyFloatsId()"><span class="ic" data-ic="copy"></span>Copy ID</button><button class="btn" onclick="showPane('settings')">Edit profile</button></div>
           </div>
@@ -594,14 +668,7 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
             </div>
             <div class="panel">
               <div class="ph"><h3>Recently played</h3></div>
-              <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
-                <div class="hyp" style="position:relative;overflow:hidden;width:120px;aspect-ratio:3/4;border:1px solid var(--line);flex:none"></div>
-                <div style="flex:1;min-width:200px">
-                  <h2 style="font-size:28px;line-height:1">Hyperton</h2>
-                  <p class="sm" id="recent-line" style="margin:6px 0 14px">No cloud save yet.</p>
-                  <button class="btn sm" onclick="openGame('hyperton')">View game</button>
-                </div>
-              </div>
+              <div id="recent-list"></div>
             </div>
           </div>
           <div>
@@ -701,17 +768,18 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
 </div>
 
 <!-- LAUNCH MODAL -->
-<div id="hyperton-modal" class="modal" onclick="if(event.target===this)closeHypertonPreviewModal()" role="dialog" aria-modal="true" aria-label="Launch Hyperton">
+<div id="hyperton-modal" class="modal" onclick="if(event.target===this)closeHypertonPreviewModal()" role="dialog" aria-modal="true" aria-label="Launch game">
   <div class="mcard">
-    <div class="hd"><span>Hyperton &middot; Launch</span><button onclick="closeHypertonPreviewModal()" style="color:var(--mut)" aria-label="Close">&#10005;</button></div>
+    <div class="hd"><span id="modal-title">Hyperton &middot; Launch</span><button onclick="closeHypertonPreviewModal()" style="color:var(--mut)" aria-label="Close">&#10005;</button></div>
     <div class="bd">
       <img id="modal-avatar" alt="">
-      <div class="lbl" style="margin-bottom:4px">Signed in with Floats ID</div>
+      <div class="lbl" style="margin-bottom:4px" id="modal-who">Signed in with Floats ID</div>
       <h2 id="modal-display-name" style="font-size:30px"></h2>
       <p id="modal-handle" class="mono" style="color:var(--pur2);font-size:13px;margin-bottom:22px"></p>
-      <div class="row" style="border:1px solid var(--line);padding:12px 14px;margin-bottom:10px;background:#0a0810"><span>Cloud save</span><span id="modal-save-status" style="color:var(--ok)">Ready</span></div>
-      <div class="row" style="border:1px solid var(--line);padding:12px 14px;margin-bottom:22px;background:#0a0810"><span>Resume from</span><span id="modal-resume">New run</span></div>
-      <button class="btn block" id="modal-launch" onclick="launchHyperton()"><span class="ic" data-ic="play"></span>Launch Hyperton</button>
+      <p id="modal-note" class="sm" style="margin:-10px 0 18px"></p>
+      <div class="row" style="border:1px solid var(--line);padding:12px 14px;margin-bottom:10px;background:#0a0810"><span id="modal-r1">Cloud save</span><span id="modal-save-status" style="color:var(--ok)">Ready</span></div>
+      <div class="row" style="border:1px solid var(--line);padding:12px 14px;margin-bottom:22px;background:#0a0810"><span id="modal-r2">Resume from</span><span id="modal-resume">New run</span></div>
+      <button class="btn block" id="modal-launch" onclick="launchGame()"><span class="ic" data-ic="play"></span><span id="modal-launch-l">Launch Hyperton</span></button>
       <button class="sm" style="margin-top:14px" onclick="closeHypertonPreviewModal()">Back to launcher</button>
     </div>
   </div>
@@ -1111,13 +1179,7 @@ function renderProfileView(){
   const synced = activeSaveRow?.updated_at ? relTime(activeSaveRow.updated_at) : null;
   setText('greet',`${greeting()}, ${p.display_name}`);
   setText('greet-sub', s.has ? `Your Hyperton run was last synced ${synced}.` : 'Your launcher is ready. Start a Hyperton run to create your first cloud save.');
-  setText('feat-eyebrow', s.has ? 'Continue playing' : 'Start your first run');
-  setText('feat-play', s.has ? 'Continue' : 'Play');
   setText('gd-play', s.has ? 'Continue' : 'Play');
-  setText('feat-line', s.has ? `Checkpoint ${s.stage} · level ${s.level}. Pick up on any device exactly where you stopped.` : 'Your Floats ID keeps your Hyperton run synced across browsers and devices.');
-  setText('feat-level',String(s.level));
-  setText('feat-stage',String(s.stage));
-  setText('feat-time',time);
   setText('stat-cloud-state', s.has ? 'SYNCED' : 'EMPTY');
   setText('stat-level', String(s.level));
   $('stat-playtime').innerHTML = s.secs>=3600 ? `${Math.floor(s.secs/3600)}<i>h</i> ${Math.floor(s.secs%3600/60)}<i>m</i>` : `${Math.floor(s.secs/60)}<i>m</i>`;
@@ -1130,10 +1192,10 @@ function renderProfileView(){
   setText('mini-score', Number.isFinite(Number(s.score)) ? Number(s.score).toLocaleString() : String(s.score));
   setText('gd-account', handle);
   setText('rail-save-line', s.has ? `Level ${s.level} · synced ${synced}` : 'No cloud save yet');
-  setText('recent-line', s.has ? `Level ${s.level} · ${s.stage} · ${time} played · synced ${synced}` : 'No cloud save yet. Your first run will show up here.');
-  setText('modal-save-status', s.has ? 'Synced' : 'Ready');
-  setText('modal-resume', s.has ? `${s.stage} · level ${s.level}` : 'New run');
 
+  renderFeature();
+  renderRecent();
+  renderRepercussion();
   renderLibrary();
   renderMilestones(s);
   renderSaveDetail(s);
@@ -1213,13 +1275,7 @@ function copyFloatsId(){
     navigator.clipboard.writeText(t).then(()=>showToast(`Copied ${t}`,'success')).catch(()=>showToast(`Your Floats ID is ${t}`));
   }else showToast(`Your Floats ID is ${t}`);
 }
-function openHypertonPreviewModal(){
-  if(!activeProfile)return;
-  $('modal-avatar').src=activeProfile.avatar_url || PRESETS[0];
-  $('modal-display-name').textContent=activeProfile.display_name;
-  $('modal-handle').textContent=`@${activeProfile.username}#${activeProfile.tag}`;
-  $('hyperton-modal').classList.add('on');
-}
+function openHypertonPreviewModal(){openLaunch('hyperton');}
 function closeHypertonPreviewModal(){$('hyperton-modal').classList.remove('on');}
 function showToast(msg,type=''){
   const t=document.createElement('div');t.className='toast '+type;
@@ -1235,6 +1291,7 @@ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;',
 // Where the Play / Launch button sends the player. Leave empty to keep the
 // launch overlay as a preview only.
 const HYPERTON_URL = '';
+const REPERCUSSION_URL = 'https://gh0stfish.github.io/Repercussions/';
 
 const PANES = ['home','library','game','profile','settings','account'];
 const PANE_TITLES = {home:'Home',library:'Library',game:'Hyperton',profile:'Profile',settings:'Settings',account:'Security'};
@@ -1274,16 +1331,19 @@ function ic(n){return `<span class="ic">${icon(n)}</span>`;}
 function hydrateIcons(root=document){root.querySelectorAll('[data-ic]').forEach(el=>{if(!el.firstChild)el.innerHTML=icon(el.dataset.ic);});}
 
 const GAMES = [
-  {id:'hyperton',title:'Hyperton',art:'hyp',status:'ready',sub:'Browser · Cloud save'},
-  {id:'next-1',title:'Unannounced',art:'soon-art',status:'soon',sub:'In development'},
-  {id:'next-2',title:'Unannounced',art:'soon-art',status:'soon',sub:'In development'}
+  {id:'hyperton',title:'Hyperton',art:'hyp',status:'ready',sub:'Browser · Cloud save',url:HYPERTON_URL},
+  {id:'repercussion',title:'Repercussion',art:'rep',status:'ready',sub:'Browser · Weapon fighter',url:REPERCUSSION_URL},
+  {id:'next-1',title:'Unannounced',art:'soon-art',status:'soon',sub:'In development'}
 ];
+function gameById(id){return GAMES.find(g=>g.id===id);}
 function gameCard(g){
   if(g.status!=='ready'){
     return `<div class="gcard locked" aria-disabled="true"><div class="poster cut"><div class="art ${g.art}"></div><div class="lock-ic">${ic('lock')}</div><span class="ttl">???</span></div><div class="meta"><b>${escapeHtml(g.title)}</b><span>${escapeHtml(g.sub)}</span></div></div>`;
   }
-  const badge = activeSaveRow ? '<span class="badge corner" style="background:rgba(7,6,10,.7)">Synced</span>' : '<span class="badge acc corner" style="background:rgba(7,6,10,.7)">New</span>';
-  return `<button class="gcard" onclick="openGame('${g.id}')"><div class="poster cut"><div class="art ${g.art}"></div>${badge}<span class="ttl">${escapeHtml(g.title)}</span><span class="play" onclick="event.stopPropagation();openHypertonPreviewModal()" title="Play">${ic('play')}</span></div><div class="meta"><b>${escapeHtml(g.title)}</b><span>${escapeHtml(g.sub)}</span></div></button>`;
+  const has = g.id==='repercussion' ? repProgress().has : !!activeSaveRow;
+  const label = g.id==='repercussion' ? 'Local save' : 'Synced';
+  const badge = has ? `<span class="badge corner" style="background:rgba(7,6,10,.7)">${label}</span>` : '<span class="badge acc corner" style="background:rgba(7,6,10,.7)">New</span>';
+  return `<button class="gcard" onclick="openGame('${g.id}')"><div class="poster cut"><div class="art ${g.art}"></div>${badge}<span class="ttl">${escapeHtml(g.title)}</span><span class="play" onclick="event.stopPropagation();openLaunch('${g.id}')" title="Play">${ic('play')}</span></div><div class="meta"><b>${escapeHtml(g.title)}</b><span>${escapeHtml(g.sub)}</span></div></button>`;
 }
 function renderLibrary(){
   $('home-lib').innerHTML = GAMES.map(gameCard).join('');
@@ -1295,7 +1355,116 @@ function setLibFilter(f){
   document.querySelectorAll('#lib-filter button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
   renderLibrary();
 }
-function openGame(id){ showPane('game'); setGameTab('overview'); }
+function openGame(id){
+  const g=gameById(id)||GAMES[0];
+  showPane('game');
+  ['hyperton','repercussion'].forEach(x=>$('gd-'+x).classList.toggle('hidden',x!==g.id));
+  if(g.id==='repercussion'){renderRepercussion();setRepTab('overview');}else setGameTab('overview');
+  setText('crumb',g.title);document.title=`${g.title} · Floats ID`;
+}
+function setRepTab(t){
+  ['overview','progress','controls'].forEach(x=>$('rt-'+x).classList.toggle('hidden',x!==t));
+  document.querySelectorAll('#rd-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+}
+
+// --- Repercussion (progress lives in the game's own localStorage) ----------
+const REP_KEYS={unlocks:'repercussion.unlocks.v1',campaign:'repercussion.campaign.v1',stats:'repercussion.stats.v1'};
+const REP_CHAMPIONS=20, REP_ROSTER=10;
+function repRead(k){try{const v=localStorage.getItem(k);return v==null?null:JSON.parse(v);}catch{return null;}}
+function repProgress(){
+  const unlocks=repRead(REP_KEYS.unlocks), camp=repRead(REP_KEYS.campaign), stats=repRead(REP_KEYS.stats);
+  const chars=Array.isArray(unlocks?.characters)?unlocks.characters:[];
+  return {
+    has: !!(unlocks||camp||stats),
+    champs: chars.filter(c=>c!=='vharzun').length, champTotal: REP_CHAMPIONS,
+    bossBeaten: chars.includes('vharzun'),
+    weapons: Array.isArray(unlocks?.weapons)?unlocks.weapons.length:0,
+    wins: Number(stats?.wins)||0, losses: Number(stats?.losses)||0, cleared: Number(stats?.campaignsCompleted)||0,
+    camp
+  };
+}
+function renderRepercussion(){
+  const rp=repProgress();
+  setText('rd-play', rp.camp && !rp.camp.completed ? 'Continue' : 'Play');
+  $('rp-badge').textContent = rp.has ? 'Local save' : 'No save found';
+  $('rp-badge').className = 'badge' + (rp.has ? '' : ' mut');
+  if(!rp.has){
+    $('rp-body').innerHTML = `<p class="empty" style="text-align:left;padding:6px 0">No Repercussion progress in this browser yet. The game keeps its saves in its own browser storage, so they show up here when you play on this device and Floats ID is served from the same site as the game.</p>`;
+    return;
+  }
+  const pct=Math.round(rp.champs/rp.champTotal*100);
+  const c=rp.camp;
+  const campLine = !c ? 'No campaign in progress'
+    : c.completed ? 'Completed'
+    : c.index>=REP_ROSTER ? 'Final fight: Vharzun'
+    : `Fight ${Math.min((c.index||0)+1,REP_ROSTER)} of ${REP_ROSTER}`;
+  $('rp-body').innerHTML = `
+    <div class="lbl" style="margin-top:4px">Champions collected</div>
+    <div style="display:flex;align-items:baseline;gap:8px"><b class="cond" style="font-size:40px;line-height:1">${rp.champs}</b><span class="sm">/ ${rp.champTotal} · ${pct}%</span></div>
+    <div class="prog"><i style="width:${pct}%"></i></div>
+    <div style="margin-top:12px">
+      <div class="row"><span>Current campaign</span><span>${escapeHtml(campLine)}</span></div>
+      ${c&&!c.completed?`<div class="row"><span>Champions beaten this run</span><span>${(c.defeated||[]).length} / ${REP_ROSTER}</span></div>`:''}
+      ${c?.startedAt?`<div class="row"><span>Campaign started</span><span>${relTime(c.startedAt)}</span></div>`:''}
+      <div class="row"><span>Campaigns cleared</span><span>${rp.cleared}</span></div>
+      <div class="row"><span>Vharzun defeated</span><span>${rp.bossBeaten?'Yes':'Not yet'}</span></div>
+      <div class="row"><span>Weapons unlocked</span><span>${rp.weapons}</span></div>
+      <div class="row"><span>Match record</span><span>${rp.wins} W · ${rp.losses} L</span></div>
+    </div>`;
+}
+
+// --- Home hero carousel ----------------------------------------------------
+let featIdx=0, featTimer=null;
+function featureSlides(){
+  const s=saveStats(), rp=repProgress();
+  return [
+    {id:'hyperton',art:'hyp',title:'Hyperton',
+     eyebrow:s.has?'Continue playing':'Start your first run',
+     line:s.has?`Checkpoint ${s.stage} · level ${s.level}. Pick up on any device exactly where you stopped.`:'Your Floats ID keeps your Hyperton run synced across browsers and devices.',
+     play:s.has?'Continue':'Play',
+     chips:[[s.level,'Run level'],[s.stage,'Checkpoint'],[fmtDuration(s.secs),'Logged time']]},
+    {id:'repercussion',art:'rep',title:'Repercussion',
+     eyebrow:rp.has?'Continue the gauntlet':'New in your library',
+     line:'Vharzun, The Collector, sends ten of his champions at you. Beat them and they fight for you.',
+     play:rp.camp&&!rp.camp.completed?'Continue':'Play',
+     chips:rp.has?[[`${rp.champs}/${rp.champTotal}`,'Champions'],[rp.wins,'Wins'],[rp.cleared,'Campaigns cleared']]:[[23,'Fighters'],[4,'Modes'],['Touch + keys','Controls']]}
+  ];
+}
+function renderFeature(){
+  const slides=featureSlides(), f=slides[featIdx%slides.length];
+  $('feat-art').className='art '+f.art;
+  const titleStyle=f.id==='repercussion'?` style="font-family:Impact,'Barlow Condensed',sans-serif;letter-spacing:.04em;text-shadow:4px 4px 0 #d0142c"`:'';
+  $('feat-body').innerHTML=`<div class="eyebrow">${escapeHtml(f.eyebrow)}</div><h2${titleStyle}>${escapeHtml(f.title)}</h2><p>${escapeHtml(f.line)}</p>
+    <div class="acts"><button class="btn lg" onclick="openLaunch('${f.id}')">${ic('play')}${escapeHtml(f.play)}</button><button class="btn ghost" onclick="openGame('${f.id}')">Details</button></div>
+    <div class="chips">${f.chips.map(([v,l])=>`<div><b>${escapeHtml(String(v))}</b>${escapeHtml(l)}</div>`).join('')}</div>`;
+  $('feat-dots').innerHTML=slides.map((x,i)=>`<button class="${i===featIdx%slides.length?'on':''}" aria-label="Show ${escapeHtml(x.title)}" onclick="goFeature(${i})"></button>`).join('');
+  restartFeatTimer();
+}
+function goFeature(i){
+  const el=$('feat');
+  if(!prefs.motion){featIdx=i;renderFeature();return;}
+  el.classList.add('swap');
+  setTimeout(()=>{featIdx=i;renderFeature();el.classList.remove('swap');},220);
+}
+function restartFeatTimer(){
+  clearInterval(featTimer);
+  featTimer=setInterval(()=>{
+    if(!prefs.motion||document.hidden||$('pane-home').classList.contains('hidden')||$('profile-view').classList.contains('hidden'))return;
+    if($('feat').matches(':hover'))return;
+    goFeature((featIdx+1)%featureSlides().length);
+  },9000);
+}
+
+// --- Recently played -------------------------------------------------------
+function renderRecent(){
+  const s=saveStats(), rp=repProgress(), rows=[];
+  rows.push({id:'hyperton',art:'hyp',t:activeSaveRow?.updated_at||0,title:'Hyperton',
+    line:s.has?`Level ${s.level} · ${s.stage} · ${fmtDuration(s.secs)} played · synced ${relTime(activeSaveRow.updated_at)}`:'No cloud save yet.'});
+  rows.push({id:'repercussion',art:'rep',t:rp.camp?.startedAt||0,title:'Repercussion',
+    line:rp.has?`${rp.champs}/${rp.champTotal} champions · ${rp.wins} wins · saved on this device`:'Not played on this device yet.'});
+  rows.sort((a,b)=>new Date(b.t||0)-new Date(a.t||0));
+  $('recent-list').innerHTML=rows.map(r=>`<div class="recent"><div class="thumb"><div class="art ${r.art}" style="position:absolute;inset:0"></div></div><div><b>${r.title}</b><span class="sm">${escapeHtml(r.line)}</span></div><button class="btn alt sm" onclick="openGame('${r.id}')">View</button></div>`).join('');
+}
 function setGameTab(t){
   ['overview','save','milestones'].forEach(x=>$('gt-'+x).classList.toggle('hidden',x!==t));
   document.querySelectorAll('#gd-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
@@ -1367,6 +1536,8 @@ function renderFeed(){
   const p=activeProfile, u=activeSession?.user, s=saveStats(), items=[];
   if(activeSaveRow?.updated_at) items.push({t:activeSaveRow.updated_at,ic:'cloud',b:'Hyperton cloud save synced',d:`Level ${s.level} · ${s.stage}`});
   if(p?.updated_at && p?.created_at && new Date(p.updated_at)-new Date(p.created_at)>60000) items.push({t:p.updated_at,ic:'user',b:'Profile updated',d:p.bio||'Display name, handle or picture changed'});
+  const rp=repProgress();
+  if(rp.camp?.startedAt) items.push({t:rp.camp.startedAt,ic:'bolt',b:rp.camp.completed?'Repercussion campaign cleared':'Repercussion campaign started',d:`${rp.champs}/${rp.champTotal} champions collected`});
   if(u?.last_sign_in_at) items.push({t:u.last_sign_in_at,ic:'key',b:'Signed in',d:'via '+providerName(u)});
   const created = p?.created_at || u?.created_at;
   if(created) items.push({t:created,ic:'spark',b:'Floats ID created',d:`@${p?.username}#${p?.tag}`});
@@ -1427,6 +1598,9 @@ let palIdx=0, palItems=[];
 function commands(){
   return [
     {l:'Play Hyperton',k:'Game',ic:'play',r:openHypertonPreviewModal},
+    {l:'Play Repercussion',k:'Game',ic:'play',r:()=>openLaunch('repercussion')},
+    {l:'Repercussion details',k:'Game',ic:'info',r:()=>openGame('repercussion')},
+    {l:'Repercussion progress',k:'Game',ic:'trophy',r:()=>{openGame('repercussion');setRepTab('progress');}},
     {l:'Hyperton details',k:'Game',ic:'info',r:()=>openGame('hyperton')},
     {l:'Hyperton cloud save',k:'Game',ic:'cloud',r:()=>{openGame('hyperton');setGameTab('save');}},
     {l:'Sync cloud save',k:'Action',ic:'refresh',r:refreshHypertonSave},
@@ -1492,10 +1666,37 @@ async function signOutEverywhere(){
   showToast('Signed out on all devices','success');
   renderAuthView();
 }
-function launchHyperton(){
-  if(HYPERTON_URL){window.open(HYPERTON_URL,'_blank','noopener');closeHypertonPreviewModal();return;}
-  showToast('Hyperton launch link isn’t configured yet.','error');
+let launchTarget='hyperton';
+function openLaunch(id){
+  if(!activeProfile)return;
+  const g=gameById(id);if(!g)return;
+  launchTarget=id;
+  $('modal-avatar').src=activeProfile.avatar_url || PRESETS[0];
+  $('modal-display-name').textContent=activeProfile.display_name;
+  $('modal-handle').textContent=`@${activeProfile.username}#${activeProfile.tag}`;
+  $('modal-title').textContent=`${g.title} · Launch`;
+  $('modal-launch-l').textContent=`Launch ${g.title}`;
+  if(id==='repercussion'){
+    const rp=repProgress();
+    setText('modal-r1','Saves');setText('modal-save-status','On this device');
+    setText('modal-r2','Progress');setText('modal-resume',rp.has?`${rp.champs}/${rp.champTotal} champions`:'New game');
+    setText('modal-who','Your Floats ID');
+    setText('modal-note','Opens in a new tab. Best played in landscape.');
+  }else{
+    const s=saveStats();
+    setText('modal-r1','Cloud save');setText('modal-save-status',s.has?'Synced':'Ready');
+    setText('modal-r2','Resume from');setText('modal-resume',s.has?`${s.stage} · level ${s.level}`:'New run');
+    setText('modal-who','Signed in with Floats ID');
+    setText('modal-note','');
+  }
+  $('hyperton-modal').classList.add('on');
 }
+function launchGame(){
+  const g=gameById(launchTarget);
+  if(g?.url){window.open(g.url,'_blank','noopener');closeHypertonPreviewModal();return;}
+  showToast(`${g?.title||'Game'} launch link isn’t configured yet.`,'error');
+}
+function launchHyperton(){openLaunch('hyperton');}
 function updateCharCounts(){
   document.querySelectorAll('.charc').forEach(c=>{const i=$(c.dataset.for);if(i)c.textContent=`${i.value.length}/${i.maxLength}`;});
 }
