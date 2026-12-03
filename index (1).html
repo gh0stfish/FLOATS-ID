@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Floats ID</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#07060a;--p1:#0e0c14;--p2:#15121e;--line:#262033;--line2:#3a2f50;--txt:#ece8f6;--mut:#8d84a3;--pur:#8a3ffc;--pur2:#a66bff;--ok:#5be3a3;--err:#ff5d7a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--txt);font:15px/1.5 'Barlow',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3,.cond{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;font-weight:700;letter-spacing:.05em}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+.hidden{display:none!important}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.cut{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 24px;background:var(--pur);color:#fff;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;transition:background .15s,transform .1s;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.btn:hover:not(:disabled){background:var(--pur2)}.btn:active:not(:disabled){transform:translateY(1px)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.alt{background:#1d182b;color:var(--txt)}.btn.alt:hover:not(:disabled){background:#2a2240}
+.btn.block{width:100%}
+.f{margin-bottom:18px}
+.f label,.lbl{display:block;font:600 11px/1 'Barlow',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.in,.f input{width:100%;height:46px;background:#0a0810;border:1px solid var(--line);border-bottom:2px solid var(--line2);color:var(--txt);padding:0 14px;font:inherit;outline:0;border-radius:0;transition:border-color .15s,background .15s}
+.f input:focus,.in:focus-within{border-color:var(--pur);background:#110d1b}
+.ig{display:flex;align-items:center;padding:0 8px 0 14px;gap:6px}
+.ig input{border:0;background:transparent;height:44px;padding:0;flex:1;min-width:0}
+.ig input:focus{background:transparent}
+.tag{font-size:12px;color:var(--pur2);padding:3px 8px;background:#1d182b}
+.sm{font-size:12px;color:var(--mut)}
+.err{font-size:13px;color:var(--err);margin-bottom:14px}
+.otp-code{letter-spacing:.35em;text-align:center;font:700 26px ui-monospace,monospace}
+.brand{display:flex;align-items:center;gap:12px;cursor:pointer}
+.brand .gf{width:38px;height:38px}
+.wm{font:700 26px 'Barlow Condensed',sans-serif;letter-spacing:.32em;line-height:1}
+.wm small{font:600 11px 'Barlow',sans-serif;letter-spacing:.2em;color:var(--pur2);border:1px solid var(--line2);padding:3px 7px;margin-left:10px;vertical-align:4px}
+/* AUTH */
+.auth{display:grid;grid-template-columns:480px 1fr;min-height:100vh}
+.panel-l{background:var(--p1);border-right:1px solid var(--line);padding:44px 56px;display:flex;flex-direction:column}
+.panel-l .mid{margin:auto 0;padding:32px 0}
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.tabs button{padding:10px 0;font:700 17px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:#fff;border-color:var(--pur)}
+.auth h1{font-size:34px;line-height:1.05;margin-bottom:6px}
+.auth .sub{color:var(--mut);margin-bottom:26px}
+.hero{position:relative;overflow:hidden;display:grid;grid-template-rows:55% 45%;background:radial-gradient(ellipse at 50% 38%,rgba(138,63,252,.3),transparent 62%),#07060a}
+.sky{display:flex;align-items:flex-end;justify-content:center}
+.stage{width:min(260px,40%);aspect-ratio:1;margin-bottom:-6px;animation:bob 6s ease-in-out infinite}
+.sea{border-top:1px solid var(--pur2);position:relative;background:linear-gradient(rgba(138,63,252,.16),transparent 80%);display:flex;justify-content:center;align-items:flex-start}
+.sea::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(166,107,255,.14) 0 1px,transparent 1px 16px);-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%)}
+.refl{width:min(260px,40%);aspect-ratio:1;margin-top:6px;transform:scaleY(-1);opacity:.3;-webkit-mask-image:linear-gradient(to bottom,transparent 15%,#000);mask-image:linear-gradient(to bottom,transparent 15%,#000);filter:blur(1.5px);animation:bob2 6s ease-in-out infinite}
+.stage svg,.refl svg{width:100%;height:100%;display:block}
+.slogan{position:absolute;left:56px;bottom:44px}
+.slogan h2{font-size:64px;line-height:.92;letter-spacing:.02em}
+.slogan h2 em{font-style:normal;color:var(--pur2)}
+.slogan p{color:var(--mut);margin-top:12px;max-width:340px}
+@keyframes bob{50%{transform:translateY(-14px)}}
+@keyframes bob2{50%{transform:scaleY(-1) translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.stage,.refl{animation:none}}
+/* APP */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;height:62px;background:var(--p1);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.chip{display:flex;align-items:center;gap:10px;padding:4px 14px 4px 4px;background:var(--p2);border:1px solid var(--line)}
+.chip img{width:30px;height:30px;object-fit:cover}
+.chip span{font-weight:600;font-size:14px}
+.shell{max-width:1180px;margin:0 auto;padding:32px 24px 56px;display:grid;grid-template-columns:210px 1fr;gap:36px}
+.side{position:sticky;top:94px;align-self:start}
+.side .lbl{padding:0 16px;margin-bottom:12px}
+.side button{display:block;width:100%;text-align:left;padding:12px 16px;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);border-left:3px solid transparent}
+.side button:hover{color:var(--txt)}
+.side button.on{color:#fff;border-color:var(--pur);background:linear-gradient(90deg,rgba(138,63,252,.2),transparent)}
+.panel{background:var(--p1);border:1px solid var(--line);padding:28px;margin-bottom:24px}
+.panel>h3{font-size:22px;margin-bottom:4px}
+.banner{height:170px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 20%,rgba(138,63,252,.5),transparent 60%),linear-gradient(120deg,#1a0f33,#0a0712)}
+.banner::after{content:"";position:absolute;left:0;right:0;top:68%;bottom:0;border-top:1px solid var(--pur2);background:linear-gradient(rgba(138,63,252,.2),transparent)}
+.banner .gf{position:absolute;right:56px;bottom:30%;width:130px;height:130px;opacity:.9}
+.pill{position:absolute;top:16px;left:20px;z-index:2;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;background:rgba(7,6,10,.75);border:1px solid var(--line2)}
+.pill::before{content:"";display:inline-block;width:7px;height:7px;background:var(--ok);margin-right:8px;border-radius:50%}
+.idrow{display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap;padding:0 28px 26px;margin-top:-52px;position:relative;z-index:3}
+.av{width:108px;height:108px;border:3px solid var(--pur);background:#000;position:relative;flex:none}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.who{flex:1;min-width:220px}
+.who h2{font-size:42px;line-height:1}
+.who .meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--mut);margin-top:6px;font-size:14px}
+.sid{font-size:12px;color:var(--pur2);border:1px solid var(--line2);padding:2px 8px;vertical-align:8px;margin-left:8px;letter-spacing:.05em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.edit-av{display:flex;gap:18px;align-items:center;padding:16px;background:#0a0810;border:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
+.edit-av>img{width:64px;height:64px;object-fit:cover;border:1px solid var(--line2)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.presets button{width:44px;height:44px;border:1px solid var(--line2);padding:0;transition:border-color .15s,transform .1s}
+.presets button:hover{border-color:var(--pur2);transform:translateY(-2px)}
+.presets img{width:100%;height:100%;display:block}
+.game{display:flex;gap:26px;flex-wrap:wrap;margin-top:20px}
+.poster{width:190px;aspect-ratio:3/4;position:relative;overflow:hidden;background:linear-gradient(165deg,#3b1a85,#120a24 55%,#07060a);display:flex;align-items:flex-end;padding:16px;flex:none}
+.poster::before{content:"H";position:absolute;top:-6px;left:10px;font:700 170px/1 'Barlow Condensed',sans-serif;color:rgba(255,255,255,.1)}
+.poster b{font:700 30px 'Barlow Condensed',sans-serif;letter-spacing:.2em;position:relative}
+.ginfo{flex:1;min-width:230px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.badge{align-self:flex-start;font:700 11px 'Barlow';letter-spacing:.14em;text-transform:uppercase;color:var(--ok);border:1px solid rgba(91,227,163,.4);padding:3px 9px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border:0}.row span:first-child{color:var(--mut)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(3,2,6,.86);display:none;place-items:center;padding:16px}
+.modal.on{display:grid}
+.mcard{width:100%;max-width:420px;background:var(--p1);border:1px solid var(--line2);border-top:3px solid var(--pur);animation:up .25s ease}
+.mcard .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);font:700 13px 'Barlow Condensed';letter-spacing:.2em;text-transform:uppercase;color:var(--pur2)}
+.mcard .bd{padding:28px 24px;text-align:center}
+.mcard .bd img{width:76px;height:76px;object-fit:cover;border:2px solid var(--pur);margin-bottom:14px}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+#toasts{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--p2);border-left:3px solid var(--pur2);padding:12px 18px;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.6);animation:up .25s ease}
+.toast.success{border-color:var(--ok)}.toast.error{border-color:var(--err)}
+.counts{display:flex;gap:18px;margin-top:8px;font-size:14px;color:var(--mut)}.counts b{color:var(--txt);margin-right:4px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:24px}
+.stat{background:var(--p1);padding:20px 22px}
+.stat b{display:block;font:700 42px/1 'Barlow Condensed',sans-serif;margin-bottom:6px}
+.stat b i{font-style:normal;font-size:20px;color:var(--mut);margin-left:3px}
+.stat span{font:600 11px 'Barlow',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.cols{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start}
+.cols .panel{margin-bottom:24px}
+.bar{height:6px;background:#1d182b;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--pur)}
+.show .poster{width:130px}.show .poster b{font-size:19px}
+.mini{display:flex;gap:26px;flex-wrap:wrap}.mini b{display:block;font:700 26px/1 'Barlow Condensed',sans-serif}.mini span{font-size:12px;color:var(--mut)}
+.ach{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.a{text-align:center;font-size:11px;color:var(--mut);line-height:1.2}
+.a div{aspect-ratio:1;display:grid;place-items:center;font-size:22px;background:linear-gradient(160deg,#2a1560,#120a24);border:1px solid var(--pur);color:#d9c2ff;margin-bottom:6px}
+.a.lock div{background:#0a0810;border-color:var(--line);color:#3a3150}
+@media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+@media(max-width:900px){
+.auth{grid-template-columns:1fr}.hero{display:none}.panel-l{padding:32px 24px;border:0}
+.shell{grid-template-columns:1fr;gap:16px}.side{position:static;display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}.side .lbl{display:none}.side button{width:auto;border-left:0;border-bottom:3px solid transparent;white-space:nowrap}.side button.on{border-bottom-color:var(--pur);background:none}
+.grid2{grid-template-columns:1fr}.banner .gf{right:20px;width:90px;height:90px}header{padding:0 16px}.chip span{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c2ff"/><stop offset="1" stop-color="#7a2cf0"/></linearGradient></defs></svg>
+<div id="toasts"></div>
+
+<!-- AUTH -->
+<section id="auth-view" class="auth">
+  <div class="panel-l">
+    <div class="brand" onclick="renderAuthView()"><span class="gf" data-gf></span><span class="wm">FLOATS<small>ID</small></span></div>
+    <div class="mid">
+      <div class="tabs">
+        <button id="tab-signin" class="on" onclick="switchAuthTab('signin')">Sign In</button>
+        <button id="tab-signup" onclick="switchAuthTab('signup')">Create ID</button>
+      </div>
+      <h1 id="auth-title">Welcome back</h1>
+      <p id="auth-subtitle" class="sub">Sign in to sync your Hyperton saves across every device.</p>
+
+      <form id="signin-form" onsubmit="handleSignIn(event)">
+        <div class="f"><label>Email</label><input id="signin-email" type="email" required placeholder="player@floats.gg" autocomplete="email"></div>
+        <div class="f"><label>Password</label><input id="signin-password" type="password" required placeholder="••••••••" autocomplete="current-password"></div>
+        <p id="signin-error" class="err hidden"></p>
+        <button id="signin-btn" class="btn block" type="submit">Sign In</button>
+        <p class="sm" style="margin-top:14px"><a href="#" onclick="openRecovery();return false" style="color:var(--pur2)">Forgot password?</a></p>
+      </form>
+
+      <form id="signup-form" onsubmit="handleSignUp(event)" class="hidden">
+        <div class="f"><label>Display name</label><input id="signup-displayname" required maxlength="24" placeholder="Ghost Fish" oninput="syncUsernameSuggestion(this.value)"></div>
+        <div class="f">
+          <label style="display:flex;justify-content:space-between">Handle <span id="username-status" style="letter-spacing:.04em;text-transform:none">Lowercase &amp; numbers</span></label>
+          <div class="in ig"><span class="mono sm">@</span><input id="signup-username" required maxlength="18" placeholder="ghostfish" oninput="validateUsernameInput(this)" class="mono">
+            <span id="signup-tag-badge" class="tag mono">#0000</span>
+            <button type="button" onclick="rerollTag()" title="Reroll tag" class="sm" style="padding:6px;font-size:16px">&#8635;</button></div>
+        </div>
+        <div class="f"><label>Email</label><input id="signup-email" type="email" required placeholder="you@example.com" autocomplete="email"></div>
+        <div class="f"><label>Password</label><input id="signup-password" type="password" required minlength="8" placeholder="Min. 8 characters" autocomplete="new-password"></div>
+        <p id="signup-error" class="err hidden"></p>
+        <button id="signup-btn" class="btn block" type="submit">Claim Floats ID</button>
+      </form>
+
+      <form id="verify-signup-form" onsubmit="handleVerifySignup(event)" class="hidden">
+        <h2 style="font-size:24px;margin-bottom:8px">Check your inbox</h2>
+        <p class="sm" style="margin-bottom:18px">Enter the verification code sent to <strong id="verify-signup-email-label"></strong>.</p>
+        <div class="f"><label>Verification code</label><input id="signup-otp" class="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{6,8}" required placeholder="000000" oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)"></div>
+        <p id="verify-signup-error" class="err hidden"></p>
+        <button id="verify-signup-btn" class="btn block" type="submit">Verify email</button>
+        <div style="display:flex;justify-content:space-between;gap:12px;margin-top:16px">
+          <button id="resend-signup-btn" class="sm" type="button" onclick="resendSignupCode()" style="color:var(--pur2)">Resend code</button>
+          <button class="sm" type="button" onclick="returnToSignup()">Back</button>
+        </div>
+      </form>
+
+      <form id="recovery-form" onsubmit="handlePasswordReset(event)" class="hidden">
+        <h2 style="font-size:24px;margin-bottom:8px">Reset your password</h2>
+        <p class="sm" style="margin-bottom:18px">We'll email you a recovery code.</p>
+        <div class="f"><label>Email</label><input id="recovery-email" type="email" required placeholder="you@example.com" autocomplete="email"></div>
+        <p id="recovery-error" class="err hidden"></p>
+        <button id="recovery-btn" class="btn block" type="submit">Send recovery code</button>
+        <button class="sm" type="button" onclick="returnToSignin()" style="margin-top:16px;color:var(--pur2)">Back to sign in</button>
+      </form>
+
+      <form id="recovery-verify-form" onsubmit="handleVerifyRecovery(event)" class="hidden">
+        <h2 style="font-size:24px;margin-bottom:8px">Enter recovery code</h2>
+        <p class="sm" style="margin-bottom:18px">Enter the code sent to <strong id="recovery-email-label"></strong>.</p>
+        <div class="f"><label>Recovery code</label><input id="recovery-otp" class="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{6,8}" required placeholder="000000" oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)"></div>
+        <p id="recovery-verify-error" class="err hidden"></p>
+        <button id="recovery-verify-btn" class="btn block" type="submit">Verify code</button>
+        <button class="sm" type="button" onclick="returnToRecovery()" style="margin-top:16px;color:var(--pur2)">Back / resend</button>
+      </form>
+
+      <form id="new-password-form" onsubmit="handleSetNewPassword(event)" class="hidden">
+        <h2 style="font-size:24px;margin-bottom:8px">Set a new password</h2>
+        <p class="sm" style="margin-bottom:18px">Code verified. Choose a new password for your Floats ID.</p>
+        <div class="f"><label>New password</label><input id="recovery-new-password" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters"></div>
+        <div class="f"><label>Confirm password</label><input id="recovery-confirm-password" type="password" minlength="8" required autocomplete="new-password" placeholder="Type it again"></div>
+        <p id="new-password-error" class="err hidden"></p>
+        <button id="new-password-btn" class="btn block" type="submit">Update password</button>
+      </form>
+
+      <div id="exists-box" class="hidden">
+        <h2 style="font-size:24px;margin-bottom:8px">You already have a Floats ID</h2>
+        <p class="sm" style="margin-bottom:18px">An account with <strong id="exists-email-label"></strong> already exists. Sign in instead, or reset your password if you've forgotten it.</p>
+        <button class="btn block" type="button" onclick="existsToSignin()">Sign in instead</button>
+        <button class="sm" type="button" onclick="existsToRecovery()" style="margin-top:16px;color:var(--pur2)">Forgot password?</button>
+      </div>
+
+      <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line)">
+        <button class="btn alt block" type="button" onclick="signInWithGoogle()">Continue with Google</button>
+      </div>
+    </div>
+    <p class="sm">&copy; Floats &middot; One identity, every world.</p>
+  </div>
+
+  <div class="hero">
+    <div class="sky"><div class="stage" data-gf></div></div>
+    <div class="sea"><div class="refl" data-gf></div></div>
+    <div class="slogan"><h2>One ID.<br><em>Any depth.</em></h2><p>Above the surface or below it, your progress follows you.</p></div>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="profile-view" class="hidden">
+  <header>
+    <div class="brand" onclick="showPane('profile')"><span class="gf" data-gf></span><span class="wm">FLOATS<small>ID</small></span></div>
+    <div style="display:flex;gap:10px;align-items:center" id="nav-actions"></div>
+  </header>
+
+  <div class="shell">
+    <nav class="side">
+      <div class="lbl">Account</div>
+      <button data-pane="profile" class="on" onclick="showPane('profile')">Profile</button>
+      <button data-pane="games" onclick="showPane('games')">Games</button>
+      <button data-pane="settings" onclick="showPane('settings')">Settings</button>
+      <button data-pane="account" onclick="showPane('account')">Security</button>
+    </nav>
+
+    <main>
+      <!-- PROFILE -->
+      <div id="pane-profile">
+        <div class="panel" style="padding:0;overflow:hidden">
+          <div class="banner"><span class="pill" id="profile-status-pill">Cloud Connected</span><span class="gf" data-gf></span></div>
+          <div class="idrow">
+            <div class="av"><img id="header-avatar-img" alt=""></div>
+            <div class="who">
+              <h2><span id="header-display-name">Player</span><span class="sid mono" id="header-system-id">FLT-00000</span></h2>
+              <div class="meta"><span id="header-username-tag" class="mono" style="color:var(--pur2)"></span><span id="header-bio"></span></div>
+              <div class="counts"><span><b>Cloud</b>Synced</span><span><b>Floats</b>ID</span></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn alt" onclick="copyFloatsId()">Copy Floats ID</button><button class="btn" onclick="showPane('settings')">Edit profile</button></div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b id="stat-cloud-state">READY</b><span>Hyperton Save</span></div>
+          <div class="stat"><b id="stat-level">1</b><span>Run Level</span></div>
+          <div class="stat"><b id="stat-playtime">0<i>m</i></b><span>Logged Time</span></div>
+          <div class="stat"><b id="stat-updated">--</b><span>Last Cloud Sync</span></div>
+        </div>
+
+        <div class="cols">
+          <div>
+            <div class="panel show">
+              <h3>Featured Title</h3>
+              <div class="game" style="margin-top:18px">
+                <div class="poster cut"><b>HYPERTON</b></div>
+                <div class="ginfo">
+                  <span class="badge" id="save-badge">Awaiting Cloud Save</span>
+                  <h2 style="font-size:30px;line-height:1">Hyperton</h2>
+                  <span class="sm" id="save-summary-line">No cloud save found yet on this Floats ID.</span>
+                  <div class="mini">
+                    <div><b id="mini-stage">None</b><span>Checkpoint</span></div>
+                    <div><b id="mini-score">0</b><span>Score / Progress</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="panel">
+              <h3>Floats ID Card</h3>
+              <div style="margin-top:8px">
+                <div class="row"><span>Handle</span><span id="card-handle" class="mono" style="color:var(--pur2)"></span></div>
+                <div class="row"><span>Account ID</span><span id="card-floats-id" class="mono"></span></div>
+                <div class="row"><span>Provider</span><span id="card-provider">Email / OAuth</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="pane-settings" class="hidden">
+        <div class="panel">
+          <h3>Profile settings</h3>
+          <p class="sm" style="margin-bottom:22px">Saved directly to your Floats ID profile in Supabase.</p>
+          <form onsubmit="saveProfileChanges(event)">
+            <div class="lbl">Profile picture</div>
+            <div class="edit-av">
+              <img id="editor-avatar-preview" alt="">
+              <div>
+                <label for="avatar-file-input" class="btn alt" style="height:38px;cursor:pointer">Upload image</label>
+                <input id="avatar-file-input" type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden">
+                <div class="presets" id="preset-avatars-grid"></div>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="f"><label>Display name</label><input id="edit-display-name" required maxlength="24"></div>
+              <div class="f"><label>Username</label>
+                <div class="in ig"><span class="mono sm">@</span><input id="edit-username" required maxlength="18" class="mono" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')"><span id="edit-tag-suffix" class="tag mono">#0000</span></div></div>
+            </div>
+            <div class="f"><label>Status</label><input id="edit-bio" maxlength="60" placeholder="What are you playing?"></div>
+            <div style="text-align:right"><button id="save-profile-btn" class="btn" type="submit">Save changes</button></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- GAMES -->
+      <div id="pane-games" class="hidden">
+        <div class="panel">
+          <h3>Linked games</h3>
+          <div class="game">
+            <div class="poster cut"><b>HYPERTON</b></div>
+            <div class="ginfo">
+              <span class="badge">Cloud save ready</span>
+              <h2 style="font-size:34px;line-height:1">Hyperton</h2>
+              <p class="sm" style="font-size:14px">Browser Edition &middot; your Floats ID syncs your Hyperton save across browsers and devices.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn" onclick="openHypertonPreviewModal()">Preview login overlay</button>
+                <button class="btn alt" onclick="refreshHypertonSave()">Sync cloud save</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCOUNT -->
+      <div id="pane-account" class="hidden">
+        <div class="panel">
+          <h3>Account &amp; security</h3>
+          <div style="margin-top:14px">
+            <div class="row"><span>Email</span><span id="telemetry-email"></span></div>
+            <div class="row"><span>Member since</span><span id="telemetry-created"></span></div>
+            <div class="row"><span>Cloud storage</span><span style="color:var(--ok)">Active &middot; Supabase Postgres</span></div>
+          </div>
+          <div style="margin-top:22px"><button class="btn alt" onclick="signOut()">Sign out</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="hyperton-modal" class="modal" onclick="if(event.target===this)closeHypertonPreviewModal()">
+  <div class="mcard">
+    <div class="hd"><span>Hyperton &middot; Overlay</span><button onclick="closeHypertonPreviewModal()" style="color:var(--mut)">&#10005;</button></div>
+    <div class="bd">
+      <img id="modal-avatar" alt="">
+      <div class="lbl" style="margin-bottom:4px">Signed in with Floats ID</div>
+      <h2 id="modal-display-name" style="font-size:30px"></h2>
+      <p id="modal-handle" class="mono" style="color:var(--pur2);font-size:13px;margin-bottom:22px"></p>
+      <div class="row" style="border:1px solid var(--line);padding:12px 14px;margin-bottom:22px;background:#0a0810"><span>Cloud save</span><span id="modal-save-status" style="color:var(--ok)">Ready</span></div>
+      <button class="btn block" onclick="closeHypertonPreviewModal()">Back to portal</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://qcmevhlnsmjvtvnnzcxc.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_QCBr5IhW8bhaeIp4KG0Vkw_9VswUn7r';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+let currentTag = randTag();
+let activeSession = null;
+let activeProfile = null;
+let activeSaveRow = null;
+let recoveryInProgress = false;
+const AUTH_SCREENS = ['signin-form','signup-form','verify-signup-form','recovery-form','recovery-verify-form','new-password-form','exists-box'];
+function showAuthScreen(id, title, subtitle){
+  AUTH_SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id));
+  if (title) $('auth-title').textContent = title;
+  if (subtitle !== undefined) $('auth-subtitle').textContent = subtitle;
+}
+
+function gfInner(fill,eye){
+  return `<path d="M24 3C15 3 9 10 9 19c0 8 6 12 11 16-2 2-5 6-7 11 5-1 9-3 11-5 2 2 6 4 11 5-2-5-5-9-7-11 5-4 11-8 11-16 0-9-6-16-15-16z" fill="${fill}"/>
+  <path d="M9.5 23L3 30l8 1zM38.5 23L45 30l-8 1z" fill="${fill}" opacity=".65"/>
+  <ellipse cx="18.5" cy="18" rx="2.6" ry="3.8" fill="${eye}" transform="rotate(10 18.5 18)"/>
+  <ellipse cx="29.5" cy="18" rx="2.6" ry="3.8" fill="${eye}" transform="rotate(-10 29.5 18)"/>
+  <ellipse cx="24" cy="26.5" rx="1.8" ry="2.5" fill="${eye}"/>
+  <circle cx="38" cy="6" r="1.6" fill="none" stroke="${fill}"/><circle cx="42.5" cy="11" r="1" fill="none" stroke="${fill}"/>`;
+}
+function mark(){document.querySelectorAll('[data-gf]').forEach(el=>{el.innerHTML=`<svg viewBox="0 0 48 48" width="100%" height="100%">${gfInner('url(#fg)','#07060a')}</svg>`;});}
+function avatar(accent,bg){
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" fill="${bg}"/><circle cx="24" cy="24" r="21" fill="${accent}" fill-opacity=".13"/><g transform="translate(8 8) scale(.67)">${gfInner(accent,bg)}</g></svg>`;
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(s);
+}
+const PRESETS=[avatar('#a66bff','#0e0a18'),avatar('#ece8f6','#1b1230'),avatar('#7a2cf0','#07060a'),avatar('#e056fd','#1a0a1f'),avatar('#c9a8ff','#2a1260')];
+const $=id=>document.getElementById(id);
+function randTag(){return Math.floor(1000+Math.random()*9000).toString();}
+function rerollTag(){currentTag=randTag();$('signup-tag-badge').textContent='#'+currentTag;}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  mark();
+  $('signup-tag-badge').textContent='#'+currentTag;
+  $('preset-avatars-grid').innerHTML=PRESETS.map((s,i)=>`<button type="button" onclick="selectPreset(${i})"><img src="${s}" alt=""></button>`).join('');
+
+  // Never await other Supabase calls directly inside onAuthStateChange: it can
+  // deadlock the client (this is what left users stuck after verifying).
+  sb.auth.onAuthStateChange((event, session) => {
+    activeSession = session;
+    if (event === 'PASSWORD_RECOVERY') recoveryInProgress = true;
+    setTimeout(async () => {
+      if (recoveryInProgress) return; // stay on "Set a new password"
+      if (session?.user) {
+        if (!activeProfile || activeProfile.id !== session.user.id) await loadUserWorkspace(session.user);
+        renderProfileView();
+      } else {
+        activeProfile = null;
+        activeSaveRow = null;
+        renderAuthView();
+      }
+    }, 0);
+  });
+
+  const { data: { session } } = await sb.auth.getSession();
+  activeSession = session;
+  if (session?.user) {
+    await loadUserWorkspace(session.user);
+    renderProfileView();
+  } else {
+    renderAuthView();
+  }
+});
+
+async function loadUserWorkspace(user) {
+  let { data: prof } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  if (!prof) {
+    const fallbackName = (user.user_metadata?.full_name || user.email?.split('@')[0] || 'Player').slice(0, 24);
+    const fallbackHandle = ((user.user_metadata?.username || fallbackName).toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 18) || 'floats_user');
+    const row = {
+      id: user.id,
+      floats_id: 'FLT-' + user.id.replace(/-/g,'').slice(0,16).toUpperCase(),
+      display_name: fallbackName,
+      username: fallbackHandle.length >= 3 ? fallbackHandle : 'flt_' + fallbackHandle,
+      tag: (user.user_metadata?.tag || randTag()),
+      bio: 'Playing Hyperton',
+      avatar_url: user.user_metadata?.avatar_url || PRESETS[0]
+    };
+    const { data: created } = await sb.from('profiles').upsert(row).select('*').maybeSingle();
+    prof = created || row;
+  }
+  if (!prof.avatar_url) {
+    prof.avatar_url = PRESETS[0];
+  }
+  activeProfile = prof;
+
+  const { data: saveRow } = await sb.from('hyperton_saves').select('*').eq('user_id', user.id).maybeSingle();
+  activeSaveRow = saveRow || null;
+}
+
+function switchAuthTab(m){
+  const si=m==='signin';
+  $('tab-signin').classList.toggle('on',si);$('tab-signup').classList.toggle('on',!si);
+  $('signin-form').classList.toggle('hidden',!si);$('signup-form').classList.toggle('hidden',si);
+  ['verify-signup-form','recovery-form','recovery-verify-form','new-password-form','exists-box'].forEach(id=>$(id).classList.add('hidden'));
+  $('signin-error').classList.add('hidden');$('signup-error').classList.add('hidden');
+  $('auth-title').textContent=si?'Welcome back':'Claim your ID';
+  $('auth-subtitle').textContent=si?'Sign in to sync your Hyperton saves across every device.':'One identity for Hyperton and every Floats game to come.';
+}
+function syncUsernameSuggestion(v){
+  const u=$('signup-username');
+  if(!u.dataset.touched){u.value=v.toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,16);validateUsernameInput(u,false);}
+}
+function validateUsernameInput(inp,touch=true){
+  if(touch)inp.dataset.touched='1';
+  inp.value=inp.value.toLowerCase().replace(/[^a-z0-9_]/g,'');
+  const s=$('username-status'),ok=inp.value.length>=3;
+  s.textContent=ok?'Valid handle':'Min. 3 characters';s.style.color=ok?'var(--ok)':'';
+}
+
+async function handleSignUp(e){
+  e.preventDefault();
+  const displayName=$('signup-displayname').value.trim();
+  const username=$('signup-username').value.trim().toLowerCase();
+  const email=$('signup-email').value.trim().toLowerCase();
+  const password=$('signup-password').value;
+  const er=$('signup-error'), btn=$('signup-btn');
+  er.classList.add('hidden');
+  if(username.length<3){er.textContent='Handle must be at least 3 characters.';er.classList.remove('hidden');return;}
+  if(displayName.length<2){er.textContent='Display name must be at least 2 characters.';er.classList.remove('hidden');return;}
+  if(password.length<8){er.textContent='Use a password with at least 8 characters.';er.classList.remove('hidden');return;}
+  btn.disabled=true;
+  const {data,error}=await sb.auth.signUp({email,password,options:{data:{
+    full_name:displayName,display_name:displayName,username,tag:currentTag,avatar_url:PRESETS[0]
+  }}});
+  btn.disabled=false;
+  if(error){er.textContent=error.message;er.classList.remove('hidden');return;}
+  // Supabase hides existing accounts by returning a user with no identities
+  // (and sends no email). Catch that and point the player to sign in.
+  if(data?.user && Array.isArray(data.user.identities) && data.user.identities.length===0){
+    $('exists-email-label').textContent=email;
+    $('exists-box').dataset.email=email;
+    showAuthScreen('exists-box','Already registered','This email is already linked to a Floats ID.');
+    return;
+  }
+  if(data?.session && data?.user){
+    activeSession=data.session;
+    await loadUserWorkspace(data.user);
+    showToast(`Floats ID @${activeProfile?.username || username} created`,'success');
+    renderProfileView();
+    return;
+  }
+  $('verify-signup-email-label').textContent=email;
+  $('verify-signup-form').dataset.email=email;
+  $('signup-form').classList.add('hidden');
+  $('verify-signup-form').classList.remove('hidden');
+  $('auth-title').textContent='Verify your email';
+  $('auth-subtitle').textContent='One quick check, then your Floats ID is ready.';
+  $('signup-otp').focus();
+  showToast('Verification code sent. Check your inbox.','success');
+}
+
+async function handleVerifySignup(e){
+  e.preventDefault();
+  const email=$('verify-signup-form').dataset.email, token=$('signup-otp').value.trim();
+  const er=$('verify-signup-error'), btn=$('verify-signup-btn');
+  er.classList.add('hidden');btn.disabled=true;
+  if(!/^\d{6,8}$/.test(token)){btn.disabled=false;er.textContent='Enter the full code from your email.';er.classList.remove('hidden');return;}
+  const {data,error}=await sb.auth.verifyOtp({email,token,type:'email'});
+  btn.disabled=false;
+  if(error){
+    er.textContent=/expired|invalid/i.test(error.message)?'That code is wrong or has expired. Check it, or tap Resend code.':error.message;
+    er.classList.remove('hidden');return;
+  }
+  if(!data?.session||!data?.user){er.textContent='Email verified, but no session was returned. Please sign in.';er.classList.remove('hidden');return;}
+  // Signed in: go straight to the dashboard.
+  activeSession=data.session;
+  await loadUserWorkspace(data.user);
+  showPane('profile');
+  renderProfileView();
+  showToast(`Welcome to Floats ID, ${activeProfile?.display_name || 'Player'}!`,'success');
+}
+let resendCooldown=0;
+async function resendSignupCode(){
+  const email=$('verify-signup-form').dataset.email;
+  if(!email||resendCooldown>0)return;
+  const {error}=await sb.auth.resend({type:'signup',email});
+  if(error){showToast(error.message,'error');return;}
+  showToast('A new verification code has been sent.','success');
+  const b=$('resend-signup-btn');resendCooldown=60;b.disabled=true;
+  const t=setInterval(()=>{resendCooldown--;b.textContent=resendCooldown>0?`Resend in ${resendCooldown}s`:'Resend code';if(resendCooldown<=0){clearInterval(t);b.disabled=false;}},1000);
+}
+function existsToSignin(){
+  const email=$('exists-box').dataset.email||'';
+  switchAuthTab('signin');
+  $('signin-email').value=email;$('signin-password').focus();
+}
+function existsToRecovery(){
+  const email=$('exists-box').dataset.email||'';
+  switchAuthTab('signin');openRecovery();$('recovery-email').value=email;
+}
+function returnToSignup(){
+  $('verify-signup-form').classList.add('hidden');$('signup-form').classList.remove('hidden');
+  $('auth-title').textContent='Claim your ID';
+  $('auth-subtitle').textContent='One identity for Hyperton and every Floats game to come.';
+}
+
+async function handleSignIn(e){
+  e.preventDefault();
+  const email=$('signin-email').value.trim().toLowerCase();
+  const password=$('signin-password').value;
+  const er=$('signin-error');
+  const btn=$('signin-btn');
+  er.classList.add('hidden');
+
+  btn.disabled = true;
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  btn.disabled = false;
+
+  if (error) {
+    er.textContent = error.message;
+    er.classList.remove('hidden');
+    return;
+  }
+
+  if (data?.user) {
+    await loadUserWorkspace(data.user);
+    showToast(`Welcome back, ${activeProfile?.display_name || 'Player'}`, 'success');
+    renderProfileView();
+  }
+}
+
+async function signInWithGoogle() {
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: window.location.href.split('#')[0]
+    }
+  });
+  if (error) {
+    showToast(error.message, 'error');
+  }
+}
+
+async function handlePasswordReset(ev) {
+  ev.preventDefault();
+  const email=$('recovery-email').value.trim().toLowerCase();
+  const er=$('recovery-error'),btn=$('recovery-btn');
+  er.classList.add('hidden');btn.disabled=true;
+  const {error}=await sb.auth.resetPasswordForEmail(email);
+  btn.disabled=false;
+  if(error){er.textContent=error.message;er.classList.remove('hidden');return;}
+  $('recovery-email-label').textContent=email;
+  $('recovery-verify-form').dataset.email=email;
+  $('recovery-form').classList.add('hidden');$('recovery-verify-form').classList.remove('hidden');
+  $('auth-title').textContent='Check your inbox';
+  $('auth-subtitle').textContent='Enter your recovery code and choose a new password.';
+  showToast('Password recovery code sent.','success');
+}
+// Step 1 of 2: check the recovery code only.
+async function handleVerifyRecovery(ev){
+  ev.preventDefault();
+  const email=$('recovery-verify-form').dataset.email,token=$('recovery-otp').value.trim();
+  const er=$('recovery-verify-error'),btn=$('recovery-verify-btn');
+  er.classList.add('hidden');
+  if(!/^\d{6,8}$/.test(token)){er.textContent='Enter the full code from your email.';er.classList.remove('hidden');return;}
+  recoveryInProgress=true; // keep the dashboard from opening before the new password is set
+  btn.disabled=true;
+  const {data,error}=await sb.auth.verifyOtp({email,token,type:'recovery'});
+  btn.disabled=false;
+  if(error){
+    recoveryInProgress=false;
+    er.textContent=/expired|invalid/i.test(error.message)?'That code is wrong or has expired. Go back to get a new one.':error.message;
+    er.classList.remove('hidden');return;
+  }
+  activeSession=data?.session||activeSession;
+  $('recovery-new-password').value='';$('recovery-confirm-password').value='';
+  showAuthScreen('new-password-form','New password','Last step: choose a new password.');
+  $('recovery-new-password').focus();
+}
+// Step 2 of 2: set the new password, then go straight to the dashboard.
+async function handleSetNewPassword(ev){
+  ev.preventDefault();
+  const pw=$('recovery-new-password').value,pw2=$('recovery-confirm-password').value;
+  const er=$('new-password-error'),btn=$('new-password-btn');
+  er.classList.add('hidden');
+  if(pw.length<8){er.textContent='Use a password with at least 8 characters.';er.classList.remove('hidden');return;}
+  if(pw!==pw2){er.textContent='The passwords don’t match.';er.classList.remove('hidden');return;}
+  btn.disabled=true;
+  const {data,error}=await sb.auth.updateUser({password:pw});
+  btn.disabled=false;
+  if(error){er.textContent=error.message;er.classList.remove('hidden');return;}
+  recoveryInProgress=false;
+  const user=data?.user||activeSession?.user;
+  if(user){
+    if(!activeSession){const {data:s}=await sb.auth.getSession();activeSession=s.session;}
+    await loadUserWorkspace(user);
+    showPane('profile');
+    renderProfileView();
+  }
+  showToast('Password updated. You’re signed in.','success');
+}
+function returnToSignin(){
+  $('recovery-form').classList.add('hidden');$('signin-form').classList.remove('hidden');
+  $('auth-title').textContent='Welcome back';
+  $('auth-subtitle').textContent='Sign in to sync your Hyperton saves across every device.';
+}
+function returnToRecovery(){
+  showAuthScreen('recovery-form','Reset your password','We will email you a recovery code.');
+}
+function openRecovery(){
+  showAuthScreen('recovery-form','Reset your password','We will email you a recovery code.');
+  $('recovery-email').value=$('signin-email').value.trim();
+}
+
+async function signOut(){
+  await sb.auth.signOut();
+  activeSession = null;
+  activeProfile = null;
+  activeSaveRow = null;
+  showToast('Signed out');
+  renderAuthView();
+}
+
+function renderAuthView(){
+  $('auth-view').classList.remove('hidden');$('profile-view').classList.add('hidden');
+}
+function showPane(n){
+  ['profile','games','settings','account'].forEach(p=>$('pane-'+p).classList.toggle('hidden',p!==n));
+  document.querySelectorAll('.side button').forEach(b=>b.classList.toggle('on',b.dataset.pane===n));
+}
+
+function renderProfileView(){
+  if(!activeProfile || !activeSession?.user)return;
+  $('auth-view').classList.add('hidden');$('profile-view').classList.remove('hidden');
+  const p = activeProfile;
+  const u = activeSession.user;
+  const av = p.avatar_url || PRESETS[0];
+
+  $('nav-actions').innerHTML=`<div class="chip cut"><img src="${av}" alt=""><span>${escapeHtml(p.display_name)}</span></div>`;
+  $('header-avatar-img').src=av;
+  $('header-display-name').textContent=p.display_name;
+  $('header-system-id').textContent=p.floats_id;
+  $('header-username-tag').textContent=`@${p.username}#${p.tag}`;
+  $('header-bio').textContent=p.bio||'Ready to play.';
+  $('editor-avatar-preview').src=av;
+  $('edit-display-name').value=p.display_name;
+  $('edit-username').value=p.username;
+  $('edit-tag-suffix').textContent='#'+p.tag;
+  $('edit-bio').value=p.bio||'';
+
+  $('card-handle').textContent=`@${p.username}#${p.tag}`;
+  $('card-floats-id').textContent=p.floats_id;
+  $('card-provider').textContent=u.app_metadata?.provider || 'email';
+
+  $('telemetry-email').textContent=u.email || 'Linked account';
+  $('telemetry-created').textContent=p.created_at ? new Date(p.created_at).toLocaleDateString('en-US',{month:'short',year:'numeric'}) : 'Active';
+
+  const meta = activeSaveRow?.meta || {};
+  const saveObj = activeSaveRow?.save_data || {};
+  const level = meta.level ?? saveObj.level ?? 1;
+  const stage = meta.stage ?? saveObj.stage ?? (activeSaveRow ? 'Active Run' : 'None');
+  const score = meta.score ?? saveObj.score ?? 0;
+  const mins = Math.floor((meta.playtimeSeconds ?? saveObj.playtimeSeconds ?? 0) / 60);
+
+  $('stat-cloud-state').textContent = activeSaveRow ? 'SYNCED' : 'EMPTY';
+  $('stat-level').textContent = String(level);
+  $('stat-playtime').innerHTML = `${mins}<i>m</i>`;
+  $('stat-updated').textContent = activeSaveRow?.updated_at
+    ? new Date(activeSaveRow.updated_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
+    : '--';
+
+  $('save-badge').textContent = activeSaveRow ? 'Cloud save synced' : 'Awaiting first save';
+  $('save-summary-line').textContent = activeSaveRow
+    ? `Updated ${new Date(activeSaveRow.updated_at).toLocaleString()} — ready to continue across devices.`
+    : 'Play Hyperton with this Floats ID to store your first cross-device save.';
+  $('mini-stage').textContent = String(stage);
+  $('mini-score').textContent = String(score);
+  $('modal-save-status').textContent = activeSaveRow ? 'Synced' : 'Ready';
+}
+
+async function refreshHypertonSave() {
+  if (!activeSession?.user) return;
+  const { data, error } = await sb.from('hyperton_saves').select('*').eq('user_id', activeSession.user.id).maybeSingle();
+  if (error) { showToast(error.message, 'error'); return; }
+  activeSaveRow = data || null;
+  renderProfileView();
+  showToast('Hyperton cloud save checked', 'success');
+}
+
+async function persistProfilePatch(patch) {
+  if (!activeProfile || !activeSession?.user) return;
+  const { data, error } = await sb
+    .from('profiles')
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq('id', activeSession.user.id)
+    .select('*')
+    .maybeSingle();
+  if (error) {
+    showToast(error.message, 'error');
+    return false;
+  }
+  activeProfile = data || { ...activeProfile, ...patch };
+  renderProfileView();
+  return true;
+}
+
+async function selectPreset(i){
+  if(!activeProfile)return;
+  const ok = await persistProfilePatch({ avatar_url: PRESETS[i] });
+  if (ok) showToast('Avatar updated','success');
+}
+
+async function handleAvatarUpload(ev){
+  const file=ev.target.files[0];
+  if(!file||!activeProfile||!activeSession?.user)return;
+  if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)){
+    showToast('Use a JPG, PNG, WebP or GIF image.','error');return;
+  }
+  if(file.size>450000){showToast('Pick an image under 450 KB for fast profile sync.','error');return;}
+  const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,'-').slice(-80) || 'avatar';
+  const objectPath=`${activeSession.user.id}/${Date.now()}-${safeName}`;
+  const {error:uploadError}=await sb.storage.from('floats-avatars').upload(objectPath,file,{
+    cacheControl:'3600',upsert:false,contentType:file.type
+  });
+  if(uploadError){showToast(uploadError.message,'error');return;}
+  const {data}=sb.storage.from('floats-avatars').getPublicUrl(objectPath);
+  const ok=await persistProfilePatch({avatar_url:data.publicUrl});
+  if(ok)showToast('Profile picture uploaded','success');
+}
+async function saveProfileChanges(e){
+  e.preventDefault();if(!activeProfile)return;
+  const un=$('edit-username').value.trim().toLowerCase();
+  if(un.length<3){showToast('Username must be at least 3 characters','error');return;}
+  const btn=$('save-profile-btn');
+  btn.disabled = true;
+  const ok = await persistProfilePatch({
+    display_name: $('edit-display-name').value.trim(),
+    username: un,
+    bio: $('edit-bio').value.trim()
+  });
+  btn.disabled = false;
+  if (ok) showToast('Profile saved','success');
+}
+
+function copyFloatsId(){
+  if(!activeProfile)return;
+  const t=`${activeProfile.username}#${activeProfile.tag}`;
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(t).then(()=>showToast(`Copied ${t}`,'success')).catch(()=>showToast(`Your Floats ID is ${t}`));
+  }else showToast(`Your Floats ID is ${t}`);
+}
+function openHypertonPreviewModal(){
+  if(!activeProfile)return;
+  $('modal-avatar').src=activeProfile.avatar_url || PRESETS[0];
+  $('modal-display-name').textContent=activeProfile.display_name;
+  $('modal-handle').textContent=`@${activeProfile.username}#${activeProfile.tag}`;
+  $('hyperton-modal').classList.add('on');
+}
+function closeHypertonPreviewModal(){$('hyperton-modal').classList.remove('on');}
+function showToast(msg,type=''){
+  const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('toasts').appendChild(t);
+  setTimeout(()=>{t.style.transition='opacity .25s';t.style.opacity='0';setTimeout(()=>t.remove(),250);},2800);
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+</script>
+</body>
+</html>
