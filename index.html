@@ -3,25 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060a">
 <title>Floats ID</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#07060a;--p1:#0e0c14;--p2:#15121e;--line:#262033;--line2:#3a2f50;--txt:#ece8f6;--mut:#8d84a3;--pur:#8a3ffc;--pur2:#a66bff;--ok:#5be3a3;--err:#ff5d7a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#07060a;--p1:#0e0c14;--p2:#15121e;--p3:#1d182b;--line:#262033;--line2:#3a2f50;--txt:#ece8f6;--mut:#8d84a3;--pur:#8a3ffc;--pur2:#a66bff;--rgb:138,63,252;--ok:#5be3a3;--err:#ff5d7a;--warn:#ffc75d;--rail:236px;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-accent=cyan]{--pur:#0fa3c4;--pur2:#4dd8f0;--rgb:15,163,196}
+:root[data-accent=rose]{--pur:#e0457a;--pur2:#ff7fa8;--rgb:224,69,122}
+:root[data-accent=lime]{--pur:#4fa82b;--pur2:#93e063;--rgb:79,168,43}
+:root[data-accent=amber]{--pur:#d97f12;--pur2:#ffb24d;--rgb:217,127,18}
+:root[data-motion=off] *,:root[data-motion=off] *::before,:root[data-motion=off] *::after{animation:none!important;transition:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--txt);font:15px/1.5 'Barlow',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
 h1,h2,h3,.cond{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;font-weight:700;letter-spacing:.05em}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+a{color:var(--pur2)}
+:focus-visible{outline:2px solid var(--pur2);outline-offset:2px}
 .hidden{display:none!important}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
 .cut{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.ic{width:18px;height:18px;flex:none;display:inline-block}
+.ic svg{width:100%;height:100%;display:block}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 24px;background:var(--pur);color:#fff;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;transition:background .15s,transform .1s;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
 .btn:hover:not(:disabled){background:var(--pur2)}.btn:active:not(:disabled){transform:translateY(1px)}.btn:disabled{opacity:.55;cursor:not-allowed}
-.btn.alt{background:#1d182b;color:var(--txt)}.btn.alt:hover:not(:disabled){background:#2a2240}
+.btn.alt{background:var(--p3);color:var(--txt)}.btn.alt:hover:not(:disabled){background:#2a2240}
+.btn.ghost{background:transparent;border:1px solid var(--line2);clip-path:none}.btn.ghost:hover:not(:disabled){background:var(--p2);border-color:var(--pur2)}
+.btn.danger{background:#3a1220;color:#ffb3c1}.btn.danger:hover:not(:disabled){background:#5a1a2f}
+.btn.sm{height:36px;padding:0 16px;font-size:13px}
+.btn.lg{height:56px;padding:0 34px;font-size:18px}
 .btn.block{width:100%}
+.btn.busy{pointer-events:none;opacity:.7}
+.btn.busy::after{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .f{margin-bottom:18px}
 .f label,.lbl{display:block;font:600 11px/1 'Barlow',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
 .in,.f input{width:100%;height:46px;background:#0a0810;border:1px solid var(--line);border-bottom:2px solid var(--line2);color:var(--txt);padding:0 14px;font:inherit;outline:0;border-radius:0;transition:border-color .15s,background .15s}
@@ -29,14 +46,23 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .ig{display:flex;align-items:center;padding:0 8px 0 14px;gap:6px}
 .ig input{border:0;background:transparent;height:44px;padding:0;flex:1;min-width:0}
 .ig input:focus{background:transparent}
-.tag{font-size:12px;color:var(--pur2);padding:3px 8px;background:#1d182b}
+.tag{font-size:12px;color:var(--pur2);padding:3px 8px;background:var(--p3)}
 .sm{font-size:12px;color:var(--mut)}
 .err{font-size:13px;color:var(--err);margin-bottom:14px}
 .otp-code{letter-spacing:.35em;text-align:center;font:700 26px ui-monospace,monospace}
 .brand{display:flex;align-items:center;gap:12px;cursor:pointer}
-.brand .gf{width:38px;height:38px}
+.brand .gf{width:38px;height:38px;display:inline-block;flex:none}
 .wm{font:700 26px 'Barlow Condensed',sans-serif;letter-spacing:.32em;line-height:1}
 .wm small{font:600 11px 'Barlow',sans-serif;letter-spacing:.2em;color:var(--pur2);border:1px solid var(--line2);padding:3px 7px;margin-left:10px;vertical-align:4px}
+
+/* BOOT */
+#boot{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .35s}
+#boot.out{opacity:0;pointer-events:none}
+#boot .gf{width:72px;height:72px;display:block;margin:0 auto 18px;animation:bob 2.4s ease-in-out infinite}
+#boot .bar{width:160px;height:2px;background:var(--line);overflow:hidden;position:relative}
+#boot .bar::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:var(--pur2);animation:load 1.1s ease-in-out infinite}
+@keyframes load{from{left:-40%}to{left:100%}}
+
 /* AUTH */
 .auth{display:grid;grid-template-columns:480px 1fr;min-height:100vh}
 .panel-l{background:var(--p1);border-right:1px solid var(--line);padding:44px 56px;display:flex;flex-direction:column}
@@ -46,11 +72,11 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .tabs button.on{color:#fff;border-color:var(--pur)}
 .auth h1{font-size:34px;line-height:1.05;margin-bottom:6px}
 .auth .sub{color:var(--mut);margin-bottom:26px}
-.hero{position:relative;overflow:hidden;display:grid;grid-template-rows:55% 45%;background:radial-gradient(ellipse at 50% 38%,rgba(138,63,252,.3),transparent 62%),#07060a}
+.hero{position:relative;overflow:hidden;display:grid;grid-template-rows:55% 45%;background:radial-gradient(ellipse at 50% 38%,rgba(var(--rgb),.3),transparent 62%),#07060a}
 .sky{display:flex;align-items:flex-end;justify-content:center}
 .stage{width:min(260px,40%);aspect-ratio:1;margin-bottom:-6px;animation:bob 6s ease-in-out infinite}
-.sea{border-top:1px solid var(--pur2);position:relative;background:linear-gradient(rgba(138,63,252,.16),transparent 80%);display:flex;justify-content:center;align-items:flex-start}
-.sea::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(166,107,255,.14) 0 1px,transparent 1px 16px);-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%)}
+.sea{border-top:1px solid var(--pur2);position:relative;background:linear-gradient(rgba(var(--rgb),.16),transparent 80%);display:flex;justify-content:center;align-items:flex-start}
+.sea::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(var(--rgb),.14) 0 1px,transparent 1px 16px);-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%)}
 .refl{width:min(260px,40%);aspect-ratio:1;margin-top:6px;transform:scaleY(-1);opacity:.3;-webkit-mask-image:linear-gradient(to bottom,transparent 15%,#000);mask-image:linear-gradient(to bottom,transparent 15%,#000);filter:blur(1.5px);animation:bob2 6s ease-in-out infinite}
 .stage svg,.refl svg{width:100%;height:100%;display:block}
 .slogan{position:absolute;left:56px;bottom:44px}
@@ -59,82 +85,253 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .slogan p{color:var(--mut);margin-top:12px;max-width:340px}
 @keyframes bob{50%{transform:translateY(-14px)}}
 @keyframes bob2{50%{transform:scaleY(-1) translateY(-14px)}}
-@media(prefers-reduced-motion:reduce){.stage,.refl{animation:none}}
-/* APP */
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;height:62px;background:var(--p1);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}
-.chip{display:flex;align-items:center;gap:10px;padding:4px 14px 4px 4px;background:var(--p2);border:1px solid var(--line)}
-.chip img{width:30px;height:30px;object-fit:cover}
-.chip span{font-weight:600;font-size:14px}
-.shell{max-width:1180px;margin:0 auto;padding:32px 24px 56px;display:grid;grid-template-columns:210px 1fr;gap:36px}
-.side{position:sticky;top:94px;align-self:start}
-.side .lbl{padding:0 16px;margin-bottom:12px}
-.side button{display:block;width:100%;text-align:left;padding:12px 16px;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);border-left:3px solid transparent}
-.side button:hover{color:var(--txt)}
-.side button.on{color:#fff;border-color:var(--pur);background:linear-gradient(90deg,rgba(138,63,252,.2),transparent)}
-.panel{background:var(--p1);border:1px solid var(--line);padding:28px;margin-bottom:24px}
-.panel>h3{font-size:22px;margin-bottom:4px}
-.banner{height:170px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 20%,rgba(138,63,252,.5),transparent 60%),linear-gradient(120deg,#1a0f33,#0a0712)}
-.banner::after{content:"";position:absolute;left:0;right:0;top:68%;bottom:0;border-top:1px solid var(--pur2);background:linear-gradient(rgba(138,63,252,.2),transparent)}
+@media(prefers-reduced-motion:reduce){.stage,.refl,#boot .gf{animation:none}}
+
+/* APP SHELL */
+.app{display:grid;grid-template-columns:var(--rail) 1fr;min-height:100vh;background:linear-gradient(90deg,var(--p1) calc(var(--rail) - 1px),var(--line) calc(var(--rail) - 1px) var(--rail),transparent var(--rail))}
+.rail{position:sticky;top:0;height:100vh;background:var(--p1);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:22px 14px 16px}
+.rail .brand{padding:0 8px 24px}
+.rail .brand{gap:10px}.rail .brand .gf{width:30px;height:30px}.rail .wm{font-size:21px;letter-spacing:.26em}.rail .wm small{margin-left:4px}
+.nav .lbl{padding:0 12px;margin:18px 0 8px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 12px;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);border-left:3px solid transparent;transition:color .15s,background .15s}
+.nav button:hover{color:var(--txt);background:rgba(255,255,255,.02)}
+.nav button.on{color:#fff;border-color:var(--pur);background:linear-gradient(90deg,rgba(var(--rgb),.22),transparent)}
+.nav button.on .ic{color:var(--pur2)}
+.nav kbd{margin-left:auto}
+kbd{font:600 10px ui-monospace,monospace;color:var(--mut);border:1px solid var(--line2);border-bottom-width:2px;padding:1px 5px;letter-spacing:0}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.nowcard{padding:12px;background:var(--p2);border:1px solid var(--line);font-size:12px;color:var(--mut)}
+.nowcard b{display:block;color:var(--txt);font:700 14px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.me{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--line);background:var(--p2);text-align:left;width:100%;transition:border-color .15s}
+.me:hover{border-color:var(--line2)}
+.me img{width:36px;height:36px;object-fit:cover;flex:none}
+.me div{min-width:0;flex:1}
+.me b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me small{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(91,227,163,.15);flex:none}
+.dot.off{background:var(--mut);box-shadow:none}
+.menu{position:absolute;z-index:40;min-width:210px;background:var(--p2);border:1px solid var(--line2);box-shadow:0 20px 50px rgba(0,0,0,.6);padding:6px;animation:up .15s ease}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;font-size:14px;text-align:left}
+.menu button:hover{background:var(--p3)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.menu .danger{color:#ff9fb2}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:20;height:64px;display:flex;align-items:center;gap:16px;padding:0 32px;background:rgba(7,6,10,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.crumbs{font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:10px}
+.crumbs b{color:var(--txt)}
+.search{margin-left:auto;display:flex;align-items:center;gap:10px;height:38px;width:min(340px,40vw);padding:0 12px;background:var(--p1);border:1px solid var(--line);color:var(--mut);font-size:14px;transition:border-color .15s}
+.search:hover{border-color:var(--line2)}
+.search .slabel{flex:1;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);white-space:nowrap}
+.iconbtn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);color:var(--mut);transition:color .15s,border-color .15s}
+.iconbtn:hover{color:var(--txt);border-color:var(--line2)}
+.content{width:100%;max-width:1240px;margin:0 auto;padding:30px 32px 64px}
+.pane{animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.pane-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.pane-hd h1{font-size:40px;line-height:1}
+.pane-hd p{color:var(--mut);margin-top:4px}
+
+.panel{background:var(--p1);border:1px solid var(--line);padding:26px;margin-bottom:24px}
+.panel>h3,.ph h3{font-size:20px;margin-bottom:4px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.ph a,.ph button.link{font:600 12px 'Barlow';letter-spacing:.14em;text-transform:uppercase;color:var(--pur2);text-decoration:none}
+.cols{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border:0}.row>span:first-child{color:var(--mut)}
+.row>span:last-child{text-align:right;min-width:0;overflow-wrap:anywhere}
+.badge{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font:700 11px 'Barlow';letter-spacing:.14em;text-transform:uppercase;color:var(--ok);border:1px solid rgba(91,227,163,.4);padding:3px 9px}
+.badge.mut{color:var(--mut);border-color:var(--line2)}
+.badge.acc{color:var(--pur2);border-color:rgba(var(--rgb),.5)}
+
+/* HERO (home) */
+.feat{position:relative;overflow:hidden;min-height:340px;border:1px solid var(--line);margin-bottom:24px;display:flex;align-items:flex-end}
+.feat .art{position:absolute;inset:0}
+.feat .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,6,10,.95) 0%,rgba(7,6,10,.7) 45%,transparent 75%),linear-gradient(0deg,rgba(7,6,10,.9),transparent 50%)}
+.feat .body{position:relative;padding:34px;max-width:560px}
+.feat .eyebrow{font:600 12px 'Barlow';letter-spacing:.2em;text-transform:uppercase;color:var(--pur2);margin-bottom:10px}
+.feat h2{font-size:76px;line-height:.9;letter-spacing:.06em}
+.feat p{color:#c6bedb;margin:12px 0 22px;max-width:440px}
+.feat .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.feat .chips{display:flex;gap:18px;margin-top:22px;flex-wrap:wrap}
+.feat .chips div{font-size:12px;color:var(--mut)}
+.feat .chips b{display:block;font:700 22px/1.1 'Barlow Condensed',sans-serif;color:var(--txt)}
+
+/* Generated game art */
+.hyp{background:
+  radial-gradient(ellipse 60% 45% at 72% 42%,rgba(var(--rgb),.55),transparent 70%),
+  radial-gradient(circle at 72% 40%,#fff 0 2px,transparent 3px),
+  linear-gradient(180deg,#120a26 0%,#1d0f40 52%,#07060a 52.2%,#0b0716 100%)}
+.hyp::before{content:"";position:absolute;left:-20%;right:-20%;top:52%;bottom:-40%;background:
+  repeating-linear-gradient(90deg,rgba(var(--rgb),.55) 0 1px,transparent 1px 60px),
+  repeating-linear-gradient(0deg,rgba(var(--rgb),.45) 0 1px,transparent 1px 34px);
+  transform:perspective(260px) rotateX(62deg);transform-origin:top;-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%)}
+.hyp::after{content:"";position:absolute;width:46%;aspect-ratio:1;right:8%;top:6%;border-radius:50%;background:linear-gradient(180deg,var(--pur2),var(--pur) 55%,transparent 56%,transparent 60%,var(--pur) 61%,transparent 66%,transparent 70%,var(--pur) 71%,transparent 74%);opacity:.65;-webkit-mask-image:linear-gradient(#000 52%,transparent 52.5%);mask-image:linear-gradient(#000 52%,transparent 52.5%)}
+.soon-art{background:repeating-linear-gradient(135deg,#0d0b13 0 14px,#110e19 14px 28px)}
+
+/* Game cards */
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px}
+.gcard{position:relative;text-align:left;display:block;width:100%;padding:0;transition:transform .2s}
+.gcard:hover{transform:translateY(-4px)}
+.gcard .poster{position:relative;aspect-ratio:3/4;overflow:hidden;border:1px solid var(--line);transition:border-color .2s,box-shadow .2s}
+.gcard:hover .poster{border-color:var(--pur2);box-shadow:0 14px 40px rgba(var(--rgb),.25)}
+.gcard .poster .art{position:absolute;inset:0}
+.gcard .poster .ttl{position:absolute;left:14px;right:14px;bottom:14px;font:700 24px/1 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 16px rgba(0,0,0,.8)}
+.gcard .poster .corner{position:absolute;top:10px;left:10px}
+.gcard .poster .play{position:absolute;right:12px;bottom:12px;width:44px;height:44px;display:grid;place-items:center;background:var(--pur);color:#fff;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
+.gcard:hover .poster .play,.gcard:focus-visible .poster .play{opacity:1;transform:none}
+.gcard .meta{padding:10px 2px 0}
+.gcard .meta b{display:block;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.12em;text-transform:uppercase}
+.gcard .meta span{font-size:12px;color:var(--mut)}
+.gcard.locked{cursor:default}.gcard.locked:hover{transform:none}
+.gcard.locked .poster{border-style:dashed}
+.gcard.locked .ttl{color:#4a4060}
+.lock-ic{position:absolute;inset:0;display:grid;place-items:center;color:#3a3150}
+.lock-ic .ic{width:40px;height:40px}
+.seg{display:flex;border:1px solid var(--line);background:var(--p1)}
+.seg button{padding:8px 16px;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.seg button.on{background:var(--p3);color:#fff;box-shadow:inset 0 -2px 0 var(--pur)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:24px}
+.stat{background:var(--p1);padding:20px 22px;position:relative}
+.stat .ic{position:absolute;right:18px;top:18px;color:var(--line2);width:22px;height:22px}
+.stat b{display:block;font:700 40px/1 'Barlow Condensed',sans-serif;margin-bottom:6px}
+.stat b i{font-style:normal;font-size:20px;color:var(--mut);margin-left:3px}
+.stat span{font:600 11px 'Barlow',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+
+/* Activity */
+.feed{list-style:none;padding:0}
+.feed li{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.feed li:last-child{border:0}
+.feed .fi{width:34px;height:34px;display:grid;place-items:center;background:var(--p3);color:var(--pur2);flex:none}
+.feed .fi .ic{width:16px;height:16px}
+.feed b{display:block;font-size:14px;font-weight:600}
+.feed span{font-size:12px;color:var(--mut)}
+.empty{padding:26px 10px;text-align:center;color:var(--mut);font-size:14px}
+
+/* Milestones */
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
+.a{text-align:center;font-size:11px;color:var(--mut);line-height:1.25}
+.a div{aspect-ratio:1;display:grid;place-items:center;background:linear-gradient(160deg,rgba(var(--rgb),.35),#120a24);border:1px solid var(--pur);color:#fff;margin-bottom:6px;position:relative}
+.a div .ic{width:40%;height:40%}
+.a b{display:block;color:var(--txt);font-size:12px;font-weight:600}
+.a.lock div{background:#0a0810;border-color:var(--line);color:#3a3150}
+.a.lock b{color:var(--mut)}
+.prog{height:6px;background:var(--p3);margin:10px 0 4px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pur),var(--pur2));transition:width .6s}
+
+/* Profile */
+.banner{height:190px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 20%,rgba(var(--rgb),.5),transparent 60%),linear-gradient(120deg,#1a0f33,#0a0712)}
+.banner::after{content:"";position:absolute;left:0;right:0;top:68%;bottom:0;border-top:1px solid var(--pur2);background:linear-gradient(rgba(var(--rgb),.2),transparent)}
 .banner .gf{position:absolute;right:56px;bottom:30%;width:130px;height:130px;opacity:.9}
 .pill{position:absolute;top:16px;left:20px;z-index:2;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;background:rgba(7,6,10,.75);border:1px solid var(--line2)}
 .pill::before{content:"";display:inline-block;width:7px;height:7px;background:var(--ok);margin-right:8px;border-radius:50%}
 .idrow{display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap;padding:0 28px 26px;margin-top:-52px;position:relative;z-index:3}
-.av{width:108px;height:108px;border:3px solid var(--pur);background:#000;position:relative;flex:none}
+.av{width:112px;height:112px;border:3px solid var(--pur);background:#000;position:relative;flex:none}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
+.av .dot{position:absolute;right:-5px;bottom:-5px;width:16px;height:16px;border:3px solid var(--p1);box-shadow:none}
 .who{flex:1;min-width:220px}
 .who h2{font-size:42px;line-height:1}
 .who .meta{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--mut);margin-top:6px;font-size:14px}
 .sid{font-size:12px;color:var(--pur2);border:1px solid var(--line2);padding:2px 8px;vertical-align:8px;margin-left:8px;letter-spacing:.05em}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.counts{display:flex;gap:18px;margin-top:8px;font-size:14px;color:var(--mut)}.counts b{color:var(--txt);margin-right:4px}
+.idcard{position:relative;overflow:hidden;padding:22px;border:1px solid var(--line2);background:linear-gradient(135deg,rgba(var(--rgb),.25),transparent 60%),var(--p2);margin-bottom:6px}
+.idcard .gf{position:absolute;right:-18px;bottom:-18px;width:120px;height:120px;opacity:.15}
+.idcard .lbl{margin-bottom:4px}
+.idcard .h{font:700 24px 'Barlow Condensed',sans-serif;letter-spacing:.08em;margin-bottom:14px;overflow-wrap:anywhere}
+
+/* Settings */
 .edit-av{display:flex;gap:18px;align-items:center;padding:16px;background:#0a0810;border:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
-.edit-av>img{width:64px;height:64px;object-fit:cover;border:1px solid var(--line2)}
+.edit-av>img{width:72px;height:72px;object-fit:cover;border:1px solid var(--line2)}
 .presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .presets button{width:44px;height:44px;border:1px solid var(--line2);padding:0;transition:border-color .15s,transform .1s}
 .presets button:hover{border-color:var(--pur2);transform:translateY(-2px)}
 .presets img{width:100%;height:100%;display:block}
-.game{display:flex;gap:26px;flex-wrap:wrap;margin-top:20px}
-.poster{width:190px;aspect-ratio:3/4;position:relative;overflow:hidden;background:linear-gradient(165deg,#3b1a85,#120a24 55%,#07060a);display:flex;align-items:flex-end;padding:16px;flex:none}
-.poster::before{content:"H";position:absolute;top:-6px;left:10px;font:700 170px/1 'Barlow Condensed',sans-serif;color:rgba(255,255,255,.1)}
-.poster b{font:700 30px 'Barlow Condensed',sans-serif;letter-spacing:.2em;position:relative}
-.ginfo{flex:1;min-width:230px;display:flex;flex-direction:column;gap:12px;justify-content:center}
-.badge{align-self:flex-start;font:700 11px 'Barlow';letter-spacing:.14em;text-transform:uppercase;color:var(--ok);border:1px solid rgba(91,227,163,.4);padding:3px 9px}
-.row{display:flex;justify-content:space-between;gap:16px;padding:15px 0;border-bottom:1px solid var(--line);font-size:14px}
-.row:last-child{border:0}.row span:first-child{color:var(--mut)}
+.pref{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+.pref:last-child{border:0;padding-bottom:0}
+.pref b{display:block;font-weight:600}
+.pref span{font-size:13px;color:var(--mut)}
+.swatches{display:flex;gap:8px}
+.swatches button{width:30px;height:30px;border:2px solid transparent;outline:1px solid var(--line2);transition:transform .1s}
+.swatches button:hover{transform:scale(1.08)}
+.swatches button.on{border-color:var(--bg);outline:2px solid #fff}
+.tog{width:46px;height:26px;background:var(--p3);border:1px solid var(--line2);position:relative;flex:none;transition:background .15s}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;background:var(--mut);transition:left .15s,background .15s}
+.tog[aria-checked=true]{background:rgba(var(--rgb),.35);border-color:var(--pur)}
+.tog[aria-checked=true]::after{left:23px;background:#fff}
+.charc{font-size:11px;color:var(--mut);float:right;letter-spacing:0;text-transform:none}
+
+/* Game detail */
+.gd-hero{position:relative;overflow:hidden;height:300px;border:1px solid var(--line)}
+.gd-hero .art{position:absolute;inset:0}
+.gd-hero .shade{position:absolute;inset:0;background:linear-gradient(0deg,var(--bg),transparent 70%)}
+.gd-bar{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:0 4px 22px;margin-top:-62px;position:relative}
+.gd-bar h1{font-size:60px;line-height:.9;letter-spacing:.06em;flex:1;min-width:240px}
+.subtabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.subtabs button{padding:10px 0;font:700 15px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
+.subtabs button.on{color:#fff;border-color:var(--pur)}
+.kv{width:100%;border-collapse:collapse;font-size:14px}
+.kv td{padding:11px 0;border-bottom:1px solid var(--line)}
+.kv td:first-child{color:var(--mut);width:45%}
+.kv tr:last-child td{border:0}
+pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(--line);padding:14px;font:12px/1.5 ui-monospace,monospace;color:#c6bedb;white-space:pre-wrap;word-break:break-all}
+
+/* Modal / palette / toasts */
 .modal{position:fixed;inset:0;z-index:50;background:rgba(3,2,6,.86);display:none;place-items:center;padding:16px}
 .modal.on{display:grid}
 .mcard{width:100%;max-width:420px;background:var(--p1);border:1px solid var(--line2);border-top:3px solid var(--pur);animation:up .25s ease}
 .mcard .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);font:700 13px 'Barlow Condensed';letter-spacing:.2em;text-transform:uppercase;color:var(--pur2)}
 .mcard .bd{padding:28px 24px;text-align:center}
 .mcard .bd img{width:76px;height:76px;object-fit:cover;border:2px solid var(--pur);margin-bottom:14px}
+.ready{display:flex;align-items:center;gap:10px;justify-content:center;margin:-6px 0 20px;font-size:13px;color:var(--mut)}
 @keyframes up{from{opacity:0;transform:translateY(10px)}}
-#toasts{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;flex-direction:column;gap:8px}
-.toast{background:var(--p2);border-left:3px solid var(--pur2);padding:12px 18px;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.6);animation:up .25s ease}
-.toast.success{border-color:var(--ok)}.toast.error{border-color:var(--err)}
-.counts{display:flex;gap:18px;margin-top:8px;font-size:14px;color:var(--mut)}.counts b{color:var(--txt);margin-right:4px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:24px}
-.stat{background:var(--p1);padding:20px 22px}
-.stat b{display:block;font:700 42px/1 'Barlow Condensed',sans-serif;margin-bottom:6px}
-.stat b i{font-style:normal;font-size:20px;color:var(--mut);margin-left:3px}
-.stat span{font:600 11px 'Barlow',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
-.cols{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start}
-.cols .panel{margin-bottom:24px}
-.bar{height:6px;background:#1d182b;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--pur)}
-.show .poster{width:130px}.show .poster b{font-size:19px}
-.mini{display:flex;gap:26px;flex-wrap:wrap}.mini b{display:block;font:700 26px/1 'Barlow Condensed',sans-serif}.mini span{font-size:12px;color:var(--mut)}
-.ach{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
-.a{text-align:center;font-size:11px;color:var(--mut);line-height:1.2}
-.a div{aspect-ratio:1;display:grid;place-items:center;font-size:22px;background:linear-gradient(160deg,#2a1560,#120a24);border:1px solid var(--pur);color:#d9c2ff;margin-bottom:6px}
-.a.lock div{background:#0a0810;border-color:var(--line);color:#3a3150}
-@media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+#palette{position:fixed;inset:0;z-index:70;background:rgba(3,2,6,.7);display:none;justify-content:center;align-items:flex-start;padding:12vh 16px 16px}
+#palette.on{display:flex}
+.pal{width:100%;max-width:560px;background:var(--p1);border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.7);animation:up .15s ease}
+.pal .q{display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--line);color:var(--mut)}
+.pal input{flex:1;height:54px;background:transparent;border:0;outline:0;color:var(--txt);font:inherit;font-size:16px}
+.pal ul{list-style:none;padding:6px;max-height:340px;overflow:auto}
+.pal li{display:flex;align-items:center;gap:12px;padding:10px 12px;cursor:pointer;font-size:14px;color:#cfc8e2}
+.pal li small{margin-left:auto;font-size:11px;color:var(--mut);letter-spacing:.1em;text-transform:uppercase}
+.pal li.on{background:var(--p3);color:#fff;box-shadow:inset 3px 0 0 var(--pur)}
+.pal .ft{display:flex;gap:16px;padding:10px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--mut)}
+#toasts{position:fixed;right:20px;bottom:20px;z-index:80;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 40px)}
+.toast{display:flex;align-items:center;gap:10px;background:var(--p2);border-left:3px solid var(--pur2);padding:12px 18px;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.6);animation:up .25s ease}
+.toast .ic{width:16px;height:16px;color:var(--pur2)}
+.toast.success{border-color:var(--ok)}.toast.success .ic{color:var(--ok)}
+.toast.error{border-color:var(--err)}.toast.error .ic{color:var(--err)}
+
+@media(max-width:1100px){.cols{grid-template-columns:1fr}.feat h2{font-size:60px}}
 @media(max-width:900px){
 .auth{grid-template-columns:1fr}.hero{display:none}.panel-l{padding:32px 24px;border:0}
-.shell{grid-template-columns:1fr;gap:16px}.side{position:static;display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}.side .lbl{display:none}.side button{width:auto;border-left:0;border-bottom:3px solid transparent;white-space:nowrap}.side button.on{border-bottom-color:var(--pur);background:none}
-.grid2{grid-template-columns:1fr}.banner .gf{right:20px;width:90px;height:90px}header{padding:0 16px}.chip span{display:none}}
+.app{grid-template-columns:1fr;background:none}
+.rail{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;z-index:30;flex-direction:row;padding:0 0 env(safe-area-inset-bottom,0px);border-right:0;border-top:1px solid var(--line)}
+.rail .brand,.rail-foot,.nav .lbl,.nav kbd,.nav .desk{display:none}
+.nav{display:flex;width:100%}
+.nav button{flex:1;flex-direction:column;gap:4px;padding:10px 4px;font-size:11px;border-left:0;border-top:3px solid transparent;justify-content:center;align-items:center;text-align:center}
+.nav button.on{border-color:var(--pur);background:none}
+.top{padding:0 16px}.top .sync{display:none}
+.search{width:auto;flex:1}.search kbd{display:none}
+.content{padding:20px 16px 110px}
+.stats{grid-template-columns:1fr 1fr}
+.grid2{grid-template-columns:1fr}
+.banner .gf{right:20px;width:90px;height:90px}
+.feat{min-height:300px}.feat .body{padding:22px}.feat h2{font-size:52px}
+.feat .shade{background:linear-gradient(0deg,rgba(7,6,10,.97) 20%,rgba(7,6,10,.5) 70%,transparent)}
+.gd-bar h1{font-size:44px}
+.ach{grid-template-columns:repeat(4,1fr);gap:8px}
+.crumbs span{display:none}.stat b{font-size:32px}.stat .ic{width:18px;height:18px}
+.pref{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:520px){.lib{grid-template-columns:1fr 1fr;gap:12px}.gcard .poster .ttl{font-size:18px;left:10px;bottom:10px}.who h2{font-size:32px}.pane-hd h1{font-size:32px}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c2ff"/><stop offset="1" stop-color="#7a2cf0"/></linearGradient></defs></svg>
-<div id="toasts"></div>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9c2ff"/><stop id="fg2" offset="1" stop-color="#7a2cf0"/></linearGradient></defs></svg>
+<div id="toasts" aria-live="polite"></div>
+<div id="boot"><div><span class="gf" data-gf></span><div class="bar"></div></div></div>
 
 <!-- AUTH -->
 <section id="auth-view" class="auth">
@@ -231,148 +428,301 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;height:62px;b
 </section>
 
 <!-- APP -->
-<div id="profile-view" class="hidden">
-  <header>
-    <div class="brand" onclick="showPane('profile')"><span class="gf" data-gf></span><span class="wm">FLOATS<small>ID</small></span></div>
-    <div style="display:flex;gap:10px;align-items:center" id="nav-actions"></div>
-  </header>
-
-  <div class="shell">
-    <nav class="side">
+<div id="profile-view" class="app hidden">
+  <aside class="rail">
+    <div class="brand" onclick="showPane('home')"><span class="gf" data-gf></span><span class="wm">FLOATS<small>ID</small></span></div>
+    <nav class="nav">
+      <div class="lbl">Play</div>
+      <button data-pane="home" onclick="showPane('home')"><span class="ic" data-ic="home"></span>Home<kbd>1</kbd></button>
+      <button data-pane="library" onclick="showPane('library')"><span class="ic" data-ic="grid"></span>Library<kbd>2</kbd></button>
       <div class="lbl">Account</div>
-      <button data-pane="profile" class="on" onclick="showPane('profile')">Profile</button>
-      <button data-pane="games" onclick="showPane('games')">Games</button>
-      <button data-pane="settings" onclick="showPane('settings')">Settings</button>
-      <button data-pane="account" onclick="showPane('account')">Security</button>
+      <button data-pane="profile" onclick="showPane('profile')"><span class="ic" data-ic="user"></span>Profile<kbd>3</kbd></button>
+      <button data-pane="settings" onclick="showPane('settings')"><span class="ic" data-ic="sliders"></span>Settings<kbd>4</kbd></button>
+      <button data-pane="account" onclick="showPane('account')"><span class="ic" data-ic="shield"></span>Security<kbd>5</kbd></button>
     </nav>
+    <div class="rail-foot">
+      <div class="nowcard"><b id="rail-save-title">Hyperton</b><span id="rail-save-line">Checking cloud save…</span></div>
+      <button class="me" id="me-btn" onclick="toggleUserMenu(event)" aria-haspopup="menu">
+        <img id="rail-avatar" alt="">
+        <div><b id="rail-name">Player</b><small id="rail-handle" class="mono"></small></div>
+        <span class="dot" title="Online"></span>
+      </button>
+    </div>
+  </aside>
 
-    <main>
-      <!-- PROFILE -->
-      <div id="pane-profile">
-        <div class="panel" style="padding:0;overflow:hidden">
-          <div class="banner"><span class="pill" id="profile-status-pill">Cloud Connected</span><span class="gf" data-gf></span></div>
-          <div class="idrow">
-            <div class="av"><img id="header-avatar-img" alt=""></div>
-            <div class="who">
-              <h2><span id="header-display-name">Player</span><span class="sid mono" id="header-system-id">FLT-00000</span></h2>
-              <div class="meta"><span id="header-username-tag" class="mono" style="color:var(--pur2)"></span><span id="header-bio"></span></div>
-              <div class="counts"><span><b>Cloud</b>Synced</span><span><b>Floats</b>ID</span></div>
+  <div class="main">
+    <div class="top">
+      <div class="crumbs"><span>Floats</span><span>/</span><b id="crumb">Home</b></div>
+      <button class="search" onclick="openPalette()" aria-label="Search and commands"><span class="ic" data-ic="search"></span><span class="slabel">Search games &amp; commands</span><kbd>Ctrl K</kbd></button>
+      <div class="sync" id="top-sync"><span class="dot"></span><span id="top-sync-text">Cloud connected</span></div>
+      <button class="iconbtn" onclick="refreshHypertonSave()" title="Sync cloud save"><span class="ic" data-ic="refresh"></span></button>
+    </div>
+
+    <main class="content">
+      <!-- HOME -->
+      <section id="pane-home" class="pane">
+        <div class="pane-hd">
+          <div><h1 id="greet">Welcome back</h1><p id="greet-sub">Here's where you left off.</p></div>
+        </div>
+
+        <div class="feat">
+          <div class="art hyp"></div><div class="shade"></div>
+          <div class="body">
+            <div class="eyebrow" id="feat-eyebrow">Continue playing</div>
+            <h2>Hyperton</h2>
+            <p id="feat-line">Your Floats ID keeps your Hyperton run synced across browsers and devices.</p>
+            <div class="acts">
+              <button class="btn lg" onclick="openHypertonPreviewModal()"><span class="ic" data-ic="play"></span><span id="feat-play">Play</span></button>
+              <button class="btn ghost" onclick="openGame('hyperton')">Details</button>
             </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn alt" onclick="copyFloatsId()">Copy Floats ID</button><button class="btn" onclick="showPane('settings')">Edit profile</button></div>
+            <div class="chips">
+              <div><b id="feat-level">1</b>Run level</div>
+              <div><b id="feat-stage">None</b>Checkpoint</div>
+              <div><b id="feat-time">0m</b>Logged time</div>
+            </div>
           </div>
         </div>
 
         <div class="stats">
-          <div class="stat"><b id="stat-cloud-state">READY</b><span>Hyperton Save</span></div>
-          <div class="stat"><b id="stat-level">1</b><span>Run Level</span></div>
-          <div class="stat"><b id="stat-playtime">0<i>m</i></b><span>Logged Time</span></div>
-          <div class="stat"><b id="stat-updated">--</b><span>Last Cloud Sync</span></div>
+          <div class="stat"><span class="ic" data-ic="cloud"></span><b id="stat-cloud-state">READY</b><span>Hyperton Save</span></div>
+          <div class="stat"><span class="ic" data-ic="bolt"></span><b id="stat-level">1</b><span>Run Level</span></div>
+          <div class="stat"><span class="ic" data-ic="clock"></span><b id="stat-playtime">0<i>m</i></b><span>Logged Time</span></div>
+          <div class="stat"><span class="ic" data-ic="trophy"></span><b id="stat-ms">0<i>/8</i></b><span>Milestones</span></div>
         </div>
 
         <div class="cols">
           <div>
-            <div class="panel show">
-              <h3>Featured Title</h3>
-              <div class="game" style="margin-top:18px">
-                <div class="poster cut"><b>HYPERTON</b></div>
-                <div class="ginfo">
-                  <span class="badge" id="save-badge">Awaiting Cloud Save</span>
-                  <h2 style="font-size:30px;line-height:1">Hyperton</h2>
-                  <span class="sm" id="save-summary-line">No cloud save found yet on this Floats ID.</span>
-                  <div class="mini">
-                    <div><b id="mini-stage">None</b><span>Checkpoint</span></div>
-                    <div><b id="mini-score">0</b><span>Score / Progress</span></div>
-                  </div>
+            <div class="panel">
+              <div class="ph"><h3>Your library</h3><button class="link" onclick="showPane('library')">View all</button></div>
+              <div class="lib" id="home-lib"></div>
+            </div>
+          </div>
+          <div>
+            <div class="panel">
+              <div class="ph"><h3>Activity</h3></div>
+              <ul class="feed" id="feed"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIBRARY -->
+      <section id="pane-library" class="pane hidden">
+        <div class="pane-hd">
+          <div><h1>Library</h1><p>Every game connected to your Floats ID.</p></div>
+          <div class="seg" id="lib-filter">
+            <button class="on" data-f="all" onclick="setLibFilter('all')">All</button>
+            <button data-f="ready" onclick="setLibFilter('ready')">Playable</button>
+            <button data-f="soon" onclick="setLibFilter('soon')">Coming soon</button>
+          </div>
+        </div>
+        <div class="lib" id="lib-grid"></div>
+      </section>
+
+      <!-- GAME DETAIL -->
+      <section id="pane-game" class="pane hidden">
+        <div class="gd-hero"><div class="art hyp"></div><div class="shade"></div></div>
+        <div class="gd-bar">
+          <h1>Hyperton</h1>
+          <button class="btn alt" onclick="refreshHypertonSave()"><span class="ic" data-ic="refresh"></span>Sync</button>
+          <button class="btn lg" onclick="openHypertonPreviewModal()"><span class="ic" data-ic="play"></span><span id="gd-play">Play</span></button>
+        </div>
+        <div class="subtabs" id="gd-tabs">
+          <button class="on" data-t="overview" onclick="setGameTab('overview')">Overview</button>
+          <button data-t="save" onclick="setGameTab('save')">Cloud save</button>
+          <button data-t="milestones" onclick="setGameTab('milestones')">Milestones</button>
+        </div>
+        <div id="gt-overview" class="cols">
+          <div class="panel">
+            <h3>About</h3>
+            <p class="sm" style="font-size:15px;margin:10px 0 18px;line-height:1.6">Hyperton Browser Edition. Sign in with your Floats ID inside the game and your run is written to the cloud, so you can pick up on any browser or device exactly where you stopped.</p>
+            <div class="grid2">
+              <div><div class="lbl">Checkpoint</div><div class="cond" style="font-size:26px" id="mini-stage">None</div></div>
+              <div><div class="lbl">Score / progress</div><div class="cond" style="font-size:26px" id="mini-score">0</div></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Info</h3>
+            <div class="row"><span>Platform</span><span>Browser</span></div>
+            <div class="row"><span>Cloud save</span><span id="save-badge">Awaiting first save</span></div>
+            <div class="row"><span>Last sync</span><span id="stat-updated">--</span></div>
+            <div class="row"><span>Account</span><span id="gd-account" class="mono" style="color:var(--pur2)"></span></div>
+          </div>
+        </div>
+        <div id="gt-save" class="hidden">
+          <div class="panel">
+            <div class="ph"><h3>Cloud save</h3><span class="badge" id="gd-save-badge">Synced</span></div>
+            <p class="sm" id="save-summary-line" style="margin-bottom:16px">No cloud save found yet on this Floats ID.</p>
+            <table class="kv" id="save-kv"></table>
+          </div>
+          <div class="panel" id="raw-panel">
+            <div class="ph"><h3>Raw save data</h3><button class="link" onclick="copyRawSave()">Copy JSON</button></div>
+            <pre class="raw" id="save-raw"></pre>
+          </div>
+        </div>
+        <div id="gt-milestones" class="hidden">
+          <div class="panel">
+            <div class="ph"><h3>Milestones</h3><span class="sm" id="ms-count2"></span></div>
+            <div class="prog"><i id="ms-bar2" style="width:0"></i></div>
+            <p class="sm" style="margin-bottom:18px">Unlocked automatically from your Hyperton cloud save.</p>
+            <div class="ach" id="ach-full"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="pane-profile" class="pane hidden">
+        <div class="panel" style="padding:0;overflow:hidden">
+          <div class="banner"><span class="pill" id="profile-status-pill">Cloud Connected</span><span class="gf" data-gf></span></div>
+          <div class="idrow">
+            <div class="av"><img id="header-avatar-img" alt=""><span class="dot"></span></div>
+            <div class="who">
+              <h2><span id="header-display-name">Player</span><span class="sid mono" id="header-system-id">FLT-00000</span></h2>
+              <div class="meta"><span id="header-username-tag" class="mono" style="color:var(--pur2)"></span><span id="header-bio"></span></div>
+              <div class="counts"><span><b id="count-games">1</b>Game</span><span><b id="count-ms">0</b>Milestones</span><span><b id="count-since">--</b>Member since</span></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn alt" onclick="copyFloatsId()"><span class="ic" data-ic="copy"></span>Copy ID</button><button class="btn" onclick="showPane('settings')">Edit profile</button></div>
+          </div>
+        </div>
+
+        <div class="cols">
+          <div>
+            <div class="panel">
+              <div class="ph"><h3>Milestones</h3><span class="sm" id="ms-count"></span></div>
+              <div class="prog"><i id="ms-bar" style="width:0"></i></div>
+              <div class="ach" id="ach" style="margin-top:16px"></div>
+            </div>
+            <div class="panel">
+              <div class="ph"><h3>Recently played</h3></div>
+              <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+                <div class="hyp" style="position:relative;overflow:hidden;width:120px;aspect-ratio:3/4;border:1px solid var(--line);flex:none"></div>
+                <div style="flex:1;min-width:200px">
+                  <h2 style="font-size:28px;line-height:1">Hyperton</h2>
+                  <p class="sm" id="recent-line" style="margin:6px 0 14px">No cloud save yet.</p>
+                  <button class="btn sm" onclick="openGame('hyperton')">View game</button>
                 </div>
               </div>
             </div>
           </div>
           <div>
             <div class="panel">
-              <h3>Floats ID Card</h3>
-              <div style="margin-top:8px">
-                <div class="row"><span>Handle</span><span id="card-handle" class="mono" style="color:var(--pur2)"></span></div>
-                <div class="row"><span>Account ID</span><span id="card-floats-id" class="mono"></span></div>
-                <div class="row"><span>Provider</span><span id="card-provider">Email / OAuth</span></div>
+              <h3 style="margin-bottom:14px">Floats ID Card</h3>
+              <div class="idcard cut">
+                <span class="gf" data-gf></span>
+                <div class="lbl">Handle</div>
+                <div class="h mono" id="card-handle"></div>
+                <div class="lbl">Account ID</div>
+                <div class="mono sm" id="card-floats-id" style="color:var(--txt)"></div>
               </div>
+              <div class="row"><span>Provider</span><span id="card-provider">Email / OAuth</span></div>
+              <div class="row"><span>Member since</span><span id="card-since">--</span></div>
+              <button class="btn alt block sm" style="margin-top:10px" onclick="copyFloatsId()">Copy handle</button>
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       <!-- SETTINGS -->
-      <div id="pane-settings" class="hidden">
+      <section id="pane-settings" class="pane hidden">
+        <div class="pane-hd"><div><h1>Settings</h1><p>Your public profile and how the launcher looks.</p></div></div>
         <div class="panel">
-          <h3>Profile settings</h3>
-          <p class="sm" style="margin-bottom:22px">Saved directly to your Floats ID profile in Supabase.</p>
+          <h3>Profile</h3>
+          <p class="sm" style="margin-bottom:22px">Saved directly to your Floats ID profile and shown in every Floats game.</p>
           <form onsubmit="saveProfileChanges(event)">
             <div class="lbl">Profile picture</div>
             <div class="edit-av">
               <img id="editor-avatar-preview" alt="">
               <div>
-                <label for="avatar-file-input" class="btn alt" style="height:38px;cursor:pointer">Upload image</label>
+                <label for="avatar-file-input" class="btn alt sm" style="cursor:pointer"><span class="ic" data-ic="upload"></span>Upload image</label>
                 <input id="avatar-file-input" type="file" accept="image/*" onchange="handleAvatarUpload(event)" class="hidden">
+                <span class="sm" style="margin-left:8px">JPG, PNG, WebP or GIF, under 450 KB</span>
                 <div class="presets" id="preset-avatars-grid"></div>
               </div>
             </div>
             <div class="grid2">
-              <div class="f"><label>Display name</label><input id="edit-display-name" required maxlength="24"></div>
+              <div class="f"><label>Display name <span class="charc" data-for="edit-display-name"></span></label><input id="edit-display-name" required maxlength="24"></div>
               <div class="f"><label>Username</label>
                 <div class="in ig"><span class="mono sm">@</span><input id="edit-username" required maxlength="18" class="mono" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'')"><span id="edit-tag-suffix" class="tag mono">#0000</span></div></div>
             </div>
-            <div class="f"><label>Status</label><input id="edit-bio" maxlength="60" placeholder="What are you playing?"></div>
-            <div style="text-align:right"><button id="save-profile-btn" class="btn" type="submit">Save changes</button></div>
+            <div class="f"><label>Status <span class="charc" data-for="edit-bio"></span></label><input id="edit-bio" maxlength="60" placeholder="What are you playing?"></div>
+            <div style="display:flex;justify-content:flex-end;gap:10px"><button type="button" class="btn ghost" onclick="renderProfileView()">Reset</button><button id="save-profile-btn" class="btn" type="submit">Save changes</button></div>
           </form>
         </div>
-      </div>
-
-      <!-- GAMES -->
-      <div id="pane-games" class="hidden">
         <div class="panel">
-          <h3>Linked games</h3>
-          <div class="game">
-            <div class="poster cut"><b>HYPERTON</b></div>
-            <div class="ginfo">
-              <span class="badge">Cloud save ready</span>
-              <h2 style="font-size:34px;line-height:1">Hyperton</h2>
-              <p class="sm" style="font-size:14px">Browser Edition &middot; your Floats ID syncs your Hyperton save across browsers and devices.</p>
-              <div style="display:flex;gap:10px;flex-wrap:wrap">
-                <button class="btn" onclick="openHypertonPreviewModal()">Preview login overlay</button>
-                <button class="btn alt" onclick="refreshHypertonSave()">Sync cloud save</button>
+          <h3>Launcher preferences</h3>
+          <p class="sm" style="margin-bottom:6px">Stored on this device only.</p>
+          <div class="pref"><div><b>Accent colour</b><span>Tints buttons, highlights and the Floats mark.</span></div><div class="swatches" id="swatches"></div></div>
+          <div class="pref"><div><b>Animations</b><span>Motion, hover lifts and transitions.</span></div><button class="tog" id="tog-motion" role="switch" aria-checked="true" onclick="togglePref('motion')" aria-label="Animations"></button></div>
+          <div class="pref"><div><b>Open on</b><span>The screen you see after signing in.</span></div>
+            <div class="seg" id="seg-start"><button data-v="home" onclick="setPref('start','home')">Home</button><button data-v="library" onclick="setPref('start','library')">Library</button><button data-v="last" onclick="setPref('start','last')">Last viewed</button></div></div>
+        </div>
+      </section>
+
+      <!-- ACCOUNT -->
+      <section id="pane-account" class="pane hidden">
+        <div class="pane-hd"><div><h1>Security</h1><p>Sign-in details and sessions for your Floats ID.</p></div></div>
+        <div class="cols">
+          <div>
+            <div class="panel">
+              <h3>Account</h3>
+              <div style="margin-top:10px">
+                <div class="row"><span>Email</span><span id="telemetry-email"></span></div>
+                <div class="row"><span>Sign-in method</span><span id="sec-provider"></span></div>
+                <div class="row"><span>Member since</span><span id="telemetry-created"></span></div>
+                <div class="row"><span>Last sign-in</span><span id="sec-last"></span></div>
+                <div class="row"><span>Cloud storage</span><span style="color:var(--ok)">Active &middot; Supabase Postgres</span></div>
               </div>
+            </div>
+            <div class="panel">
+              <h3>Change password</h3>
+              <p class="sm" style="margin-bottom:18px">Signed in with Google? Setting a password also lets you sign in with email.</p>
+              <form onsubmit="handleChangePassword(event)">
+                <div class="grid2">
+                  <div class="f"><label>New password</label><input id="cp-new" type="password" minlength="8" required autocomplete="new-password" placeholder="At least 8 characters"></div>
+                  <div class="f"><label>Confirm password</label><input id="cp-confirm" type="password" minlength="8" required autocomplete="new-password" placeholder="Type it again"></div>
+                </div>
+                <p id="cp-error" class="err hidden"></p>
+                <div style="text-align:right"><button id="cp-btn" class="btn" type="submit">Update password</button></div>
+              </form>
+            </div>
+          </div>
+          <div>
+            <div class="panel">
+              <h3>Sessions</h3>
+              <p class="sm" style="margin:6px 0 18px">Lost a device? Sign out everywhere to end every session on every browser.</p>
+              <button class="btn alt block" onclick="signOut()"><span class="ic" data-ic="logout"></span>Sign out</button>
+              <button class="btn danger block" style="margin-top:10px" onclick="signOutEverywhere()">Sign out everywhere</button>
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- ACCOUNT -->
-      <div id="pane-account" class="hidden">
-        <div class="panel">
-          <h3>Account &amp; security</h3>
-          <div style="margin-top:14px">
-            <div class="row"><span>Email</span><span id="telemetry-email"></span></div>
-            <div class="row"><span>Member since</span><span id="telemetry-created"></span></div>
-            <div class="row"><span>Cloud storage</span><span style="color:var(--ok)">Active &middot; Supabase Postgres</span></div>
-          </div>
-          <div style="margin-top:22px"><button class="btn alt" onclick="signOut()">Sign out</button></div>
-        </div>
-      </div>
+      </section>
     </main>
   </div>
 </div>
 
-<!-- MODAL -->
-<div id="hyperton-modal" class="modal" onclick="if(event.target===this)closeHypertonPreviewModal()">
+<!-- LAUNCH MODAL -->
+<div id="hyperton-modal" class="modal" onclick="if(event.target===this)closeHypertonPreviewModal()" role="dialog" aria-modal="true" aria-label="Launch Hyperton">
   <div class="mcard">
-    <div class="hd"><span>Hyperton &middot; Overlay</span><button onclick="closeHypertonPreviewModal()" style="color:var(--mut)">&#10005;</button></div>
+    <div class="hd"><span>Hyperton &middot; Launch</span><button onclick="closeHypertonPreviewModal()" style="color:var(--mut)" aria-label="Close">&#10005;</button></div>
     <div class="bd">
       <img id="modal-avatar" alt="">
       <div class="lbl" style="margin-bottom:4px">Signed in with Floats ID</div>
       <h2 id="modal-display-name" style="font-size:30px"></h2>
       <p id="modal-handle" class="mono" style="color:var(--pur2);font-size:13px;margin-bottom:22px"></p>
-      <div class="row" style="border:1px solid var(--line);padding:12px 14px;margin-bottom:22px;background:#0a0810"><span>Cloud save</span><span id="modal-save-status" style="color:var(--ok)">Ready</span></div>
-      <button class="btn block" onclick="closeHypertonPreviewModal()">Back to portal</button>
+      <div class="row" style="border:1px solid var(--line);padding:12px 14px;margin-bottom:10px;background:#0a0810"><span>Cloud save</span><span id="modal-save-status" style="color:var(--ok)">Ready</span></div>
+      <div class="row" style="border:1px solid var(--line);padding:12px 14px;margin-bottom:22px;background:#0a0810"><span>Resume from</span><span id="modal-resume">New run</span></div>
+      <button class="btn block" id="modal-launch" onclick="launchHyperton()"><span class="ic" data-ic="play"></span>Launch Hyperton</button>
+      <button class="sm" style="margin-top:14px" onclick="closeHypertonPreviewModal()">Back to launcher</button>
     </div>
+  </div>
+</div>
+
+<!-- COMMAND PALETTE -->
+<div id="palette" onclick="if(event.target===this)closePalette()">
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="q"><span class="ic" data-ic="search"></span><input id="pal-in" placeholder="Type a command or search…" autocomplete="off" oninput="renderPalette()" onkeydown="paletteKey(event)"><kbd>Esc</kbd></div>
+    <ul id="pal-list"></ul>
+    <div class="ft"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> run</span><span><kbd>1</kbd>–<kbd>5</kbd> jump to page</span></div>
   </div>
 </div>
 
@@ -412,7 +762,10 @@ function randTag(){return Math.floor(1000+Math.random()*9000).toString();}
 function rerollTag(){currentTag=randTag();$('signup-tag-badge').textContent='#'+currentTag;}
 
 window.addEventListener('DOMContentLoaded', async () => {
+  applyPrefs();
   mark();
+  hydrateIcons();
+  document.querySelectorAll('#edit-display-name,#edit-bio').forEach(i=>i.addEventListener('input',updateCharCounts));
   $('signup-tag-badge').textContent='#'+currentTag;
   $('preset-avatars-grid').innerHTML=PRESETS.map((s,i)=>`<button type="button" onclick="selectPreset(${i})"><img src="${s}" alt=""></button>`).join('');
 
@@ -548,7 +901,6 @@ async function handleVerifySignup(e){
   // Signed in: go straight to the dashboard.
   activeSession=data.session;
   await loadUserWorkspace(data.user);
-  showPane('profile');
   renderProfileView();
   showToast(`Welcome to Floats ID, ${activeProfile?.display_name || 'Player'}!`,'success');
 }
@@ -667,7 +1019,6 @@ async function handleSetNewPassword(ev){
   if(user){
     if(!activeSession){const {data:s}=await sb.auth.getSession();activeSession=s.session;}
     await loadUserWorkspace(user);
-    showPane('profile');
     renderProfileView();
   }
   showToast('Password updated. You’re signed in.','success');
@@ -686,78 +1037,118 @@ function openRecovery(){
 }
 
 async function signOut(){
+  closeUserMenu();
   await sb.auth.signOut();
   activeSession = null;
   activeProfile = null;
   activeSaveRow = null;
+  paneReady = false;
   showToast('Signed out');
   renderAuthView();
 }
 
 function renderAuthView(){
   $('auth-view').classList.remove('hidden');$('profile-view').classList.add('hidden');
+  closePalette();closeHypertonPreviewModal();hideBoot();
 }
 function showPane(n){
-  ['profile','games','settings','account'].forEach(p=>$('pane-'+p).classList.toggle('hidden',p!==n));
-  document.querySelectorAll('.side button').forEach(b=>b.classList.toggle('on',b.dataset.pane===n));
+  if(!PANES.includes(n))n='home';
+  closeUserMenu();
+  PANES.forEach(p=>$('pane-'+p).classList.toggle('hidden',p!==n));
+  const navKey = n==='game' ? 'library' : n;
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.pane===navKey));
+  setText('crumb', PANE_TITLES[n]);
+  document.title = (n==='home' ? '' : PANE_TITLES[n]+' · ') + 'Floats ID';
+  if(n!=='game'){prefs.last=n;savePrefs();}
+  window.scrollTo({top:0});
 }
 
 function renderProfileView(){
   if(!activeProfile || !activeSession?.user)return;
   $('auth-view').classList.add('hidden');$('profile-view').classList.remove('hidden');
+  hideBoot();
+  if(!paneReady){paneReady=true;showPane(prefs.start==='last'?(prefs.last||'home'):prefs.start);}
   const p = activeProfile;
   const u = activeSession.user;
   const av = p.avatar_url || PRESETS[0];
+  const handle = `@${p.username}#${p.tag}`;
+  const since = (p.created_at||u.created_at) ? new Date(p.created_at||u.created_at).toLocaleDateString('en-US',{month:'short',year:'numeric'}) : 'Active';
 
-  $('nav-actions').innerHTML=`<div class="chip cut"><img src="${av}" alt=""><span>${escapeHtml(p.display_name)}</span></div>`;
+  // rail
+  $('rail-avatar').src=av;
+  setText('rail-name',p.display_name);
+  setText('rail-handle',handle);
+
+  // profile
   $('header-avatar-img').src=av;
-  $('header-display-name').textContent=p.display_name;
-  $('header-system-id').textContent=p.floats_id;
-  $('header-username-tag').textContent=`@${p.username}#${p.tag}`;
-  $('header-bio').textContent=p.bio||'Ready to play.';
+  setText('header-display-name',p.display_name);
+  setText('header-system-id',p.floats_id);
+  setText('header-username-tag',handle);
+  setText('header-bio',p.bio||'Ready to play.');
+  setText('count-since',since);
+  setText('card-handle',handle);
+  setText('card-floats-id',p.floats_id);
+  setText('card-provider',providerName(u));
+  setText('card-since',since);
+
+  // settings
   $('editor-avatar-preview').src=av;
   $('edit-display-name').value=p.display_name;
   $('edit-username').value=p.username;
-  $('edit-tag-suffix').textContent='#'+p.tag;
+  setText('edit-tag-suffix','#'+p.tag);
   $('edit-bio').value=p.bio||'';
+  updateCharCounts();
 
-  $('card-handle').textContent=`@${p.username}#${p.tag}`;
-  $('card-floats-id').textContent=p.floats_id;
-  $('card-provider').textContent=u.app_metadata?.provider || 'email';
+  // security
+  setText('telemetry-email',u.email || 'Linked account');
+  setText('telemetry-created',since);
+  setText('sec-provider',providerName(u));
+  setText('sec-last',u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString() : '—');
 
-  $('telemetry-email').textContent=u.email || 'Linked account';
-  $('telemetry-created').textContent=p.created_at ? new Date(p.created_at).toLocaleDateString('en-US',{month:'short',year:'numeric'}) : 'Active';
+  // save-driven
+  const s = saveStats();
+  const time = fmtDuration(s.secs);
+  const synced = activeSaveRow?.updated_at ? relTime(activeSaveRow.updated_at) : null;
+  setText('greet',`${greeting()}, ${p.display_name}`);
+  setText('greet-sub', s.has ? `Your Hyperton run was last synced ${synced}.` : 'Your launcher is ready. Start a Hyperton run to create your first cloud save.');
+  setText('feat-eyebrow', s.has ? 'Continue playing' : 'Start your first run');
+  setText('feat-play', s.has ? 'Continue' : 'Play');
+  setText('gd-play', s.has ? 'Continue' : 'Play');
+  setText('feat-line', s.has ? `Checkpoint ${s.stage} · level ${s.level}. Pick up on any device exactly where you stopped.` : 'Your Floats ID keeps your Hyperton run synced across browsers and devices.');
+  setText('feat-level',String(s.level));
+  setText('feat-stage',String(s.stage));
+  setText('feat-time',time);
+  setText('stat-cloud-state', s.has ? 'SYNCED' : 'EMPTY');
+  setText('stat-level', String(s.level));
+  $('stat-playtime').innerHTML = s.secs>=3600 ? `${Math.floor(s.secs/3600)}<i>h</i> ${Math.floor(s.secs%3600/60)}<i>m</i>` : `${Math.floor(s.secs/60)}<i>m</i>`;
+  setText('stat-updated', activeSaveRow?.updated_at ? new Date(activeSaveRow.updated_at).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '--');
+  setText('save-badge', s.has ? 'Synced' : 'Awaiting first save');
+  setText('save-summary-line', s.has
+    ? `Updated ${new Date(activeSaveRow.updated_at).toLocaleString()}, ready to continue across devices.`
+    : 'Play Hyperton with this Floats ID to store your first cross-device save.');
+  setText('mini-stage', String(s.stage));
+  setText('mini-score', Number.isFinite(Number(s.score)) ? Number(s.score).toLocaleString() : String(s.score));
+  setText('gd-account', handle);
+  setText('rail-save-line', s.has ? `Level ${s.level} · synced ${synced}` : 'No cloud save yet');
+  setText('recent-line', s.has ? `Level ${s.level} · ${s.stage} · ${time} played · synced ${synced}` : 'No cloud save yet. Your first run will show up here.');
+  setText('modal-save-status', s.has ? 'Synced' : 'Ready');
+  setText('modal-resume', s.has ? `${s.stage} · level ${s.level}` : 'New run');
 
-  const meta = activeSaveRow?.meta || {};
-  const saveObj = activeSaveRow?.save_data || {};
-  const level = meta.level ?? saveObj.level ?? 1;
-  const stage = meta.stage ?? saveObj.stage ?? (activeSaveRow ? 'Active Run' : 'None');
-  const score = meta.score ?? saveObj.score ?? 0;
-  const mins = Math.floor((meta.playtimeSeconds ?? saveObj.playtimeSeconds ?? 0) / 60);
-
-  $('stat-cloud-state').textContent = activeSaveRow ? 'SYNCED' : 'EMPTY';
-  $('stat-level').textContent = String(level);
-  $('stat-playtime').innerHTML = `${mins}<i>m</i>`;
-  $('stat-updated').textContent = activeSaveRow?.updated_at
-    ? new Date(activeSaveRow.updated_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})
-    : '--';
-
-  $('save-badge').textContent = activeSaveRow ? 'Cloud save synced' : 'Awaiting first save';
-  $('save-summary-line').textContent = activeSaveRow
-    ? `Updated ${new Date(activeSaveRow.updated_at).toLocaleString()} — ready to continue across devices.`
-    : 'Play Hyperton with this Floats ID to store your first cross-device save.';
-  $('mini-stage').textContent = String(stage);
-  $('mini-score').textContent = String(score);
-  $('modal-save-status').textContent = activeSaveRow ? 'Synced' : 'Ready';
+  renderLibrary();
+  renderMilestones(s);
+  renderSaveDetail(s);
+  renderFeed();
 }
 
 async function refreshHypertonSave() {
   if (!activeSession?.user) return;
+  setText('top-sync-text','Syncing…');
   const { data, error } = await sb.from('hyperton_saves').select('*').eq('user_id', activeSession.user.id).maybeSingle();
+  setText('top-sync-text','Cloud connected');
   if (error) { showToast(error.message, 'error'); return; }
   activeSaveRow = data || null;
   renderProfileView();
-  showToast('Hyperton cloud save checked', 'success');
+  showToast(activeSaveRow ? 'Hyperton cloud save is up to date' : 'No Hyperton cloud save yet', 'success');
 }
 
 async function persistProfilePatch(patch) {
@@ -805,13 +1196,13 @@ async function saveProfileChanges(e){
   const un=$('edit-username').value.trim().toLowerCase();
   if(un.length<3){showToast('Username must be at least 3 characters','error');return;}
   const btn=$('save-profile-btn');
-  btn.disabled = true;
+  setBusy(btn,true);
   const ok = await persistProfilePatch({
     display_name: $('edit-display-name').value.trim(),
     username: un,
     bio: $('edit-bio').value.trim()
   });
-  btn.disabled = false;
+  setBusy(btn,false);
   if (ok) showToast('Profile saved','success');
 }
 
@@ -831,10 +1222,283 @@ function openHypertonPreviewModal(){
 }
 function closeHypertonPreviewModal(){$('hyperton-modal').classList.remove('on');}
 function showToast(msg,type=''){
-  const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('toasts').appendChild(t);
-  setTimeout(()=>{t.style.transition='opacity .25s';t.style.opacity='0';setTimeout(()=>t.remove(),250);},2800);
+  const t=document.createElement('div');t.className='toast '+type;
+  t.innerHTML=ic(type==='success'?'check':type==='error'?'alert':'info');
+  t.appendChild(document.createTextNode(msg));$('toasts').appendChild(t);
+  setTimeout(()=>{t.style.transition='opacity .25s';t.style.opacity='0';setTimeout(()=>t.remove(),250);},type==='error'?4200:2800);
 }
-function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+
+// ---------------------------------------------------------------------------
+// Launcher UI
+// ---------------------------------------------------------------------------
+// Where the Play / Launch button sends the player. Leave empty to keep the
+// launch overlay as a preview only.
+const HYPERTON_URL = '';
+
+const PANES = ['home','library','game','profile','settings','account'];
+const PANE_TITLES = {home:'Home',library:'Library',game:'Hyperton',profile:'Profile',settings:'Settings',account:'Security'};
+const NAV_KEYS = ['home','library','profile','settings','account'];
+let paneReady = false;
+let libFilter = 'all';
+
+const ICONS = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
+  cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v2a3 3 0 0 0 4 3M16 6h4v2a3 3 0 0 1-4 3M12 13v4M8 21h8M9 17h6"/>',
+  copy:'<rect x="9" y="9" width="11" height="11"/><path d="M5 15V4h11"/>',
+  upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  logout:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>',
+  lock:'<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  alert:'<circle cx="12" cy="12" r="9"/><path d="M12 7.5v6M12 16.5v.5"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  flag:'<path d="M5 21V4h12l-2.5 4L17 12H5"/>',
+  diamond:'<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18"/>',
+  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+  palette:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="16" cy="10" r="1.2" fill="currentColor"/><path d="M12 21a3 3 0 0 1 0-6h3"/>'
+};
+function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;}
+function ic(n){return `<span class="ic">${icon(n)}</span>`;}
+function hydrateIcons(root=document){root.querySelectorAll('[data-ic]').forEach(el=>{if(!el.firstChild)el.innerHTML=icon(el.dataset.ic);});}
+
+const GAMES = [
+  {id:'hyperton',title:'Hyperton',art:'hyp',status:'ready',sub:'Browser · Cloud save'},
+  {id:'next-1',title:'Unannounced',art:'soon-art',status:'soon',sub:'In development'},
+  {id:'next-2',title:'Unannounced',art:'soon-art',status:'soon',sub:'In development'}
+];
+function gameCard(g){
+  if(g.status!=='ready'){
+    return `<div class="gcard locked" aria-disabled="true"><div class="poster cut"><div class="art ${g.art}"></div><div class="lock-ic">${ic('lock')}</div><span class="ttl">???</span></div><div class="meta"><b>${escapeHtml(g.title)}</b><span>${escapeHtml(g.sub)}</span></div></div>`;
+  }
+  const badge = activeSaveRow ? '<span class="badge corner" style="background:rgba(7,6,10,.7)">Synced</span>' : '<span class="badge acc corner" style="background:rgba(7,6,10,.7)">New</span>';
+  return `<button class="gcard" onclick="openGame('${g.id}')"><div class="poster cut"><div class="art ${g.art}"></div>${badge}<span class="ttl">${escapeHtml(g.title)}</span><span class="play" onclick="event.stopPropagation();openHypertonPreviewModal()" title="Play">${ic('play')}</span></div><div class="meta"><b>${escapeHtml(g.title)}</b><span>${escapeHtml(g.sub)}</span></div></button>`;
+}
+function renderLibrary(){
+  $('home-lib').innerHTML = GAMES.map(gameCard).join('');
+  const list = GAMES.filter(g=>libFilter==='all'||(libFilter==='ready'?g.status==='ready':g.status!=='ready'));
+  $('lib-grid').innerHTML = list.length ? list.map(gameCard).join('') : '<p class="empty">Nothing here yet.</p>';
+}
+function setLibFilter(f){
+  libFilter=f;
+  document.querySelectorAll('#lib-filter button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+  renderLibrary();
+}
+function openGame(id){ showPane('game'); setGameTab('overview'); }
+function setGameTab(t){
+  ['overview','save','milestones'].forEach(x=>$('gt-'+x).classList.toggle('hidden',x!==t));
+  document.querySelectorAll('#gd-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+}
+
+// --- Save + milestones -----------------------------------------------------
+function saveStats(){
+  const meta = activeSaveRow?.meta || {};
+  const saveObj = activeSaveRow?.save_data || {};
+  return {
+    has: !!activeSaveRow,
+    level: meta.level ?? saveObj.level ?? 1,
+    stage: meta.stage ?? saveObj.stage ?? (activeSaveRow ? 'Active Run' : 'None'),
+    score: meta.score ?? saveObj.score ?? 0,
+    secs: Number(meta.playtimeSeconds ?? saveObj.playtimeSeconds ?? 0) || 0,
+    meta, saveObj
+  };
+}
+const MILESTONES = [
+  {n:'First Dive',d:'Store a cloud save',ic:'cloud',t:s=>s.has},
+  {n:'Going Deeper',d:'Reach run level 5',ic:'bolt',t:s=>Number(s.level)>=5},
+  {n:'Hyper Drive',d:'Reach run level 10',ic:'bolt',t:s=>Number(s.level)>=10},
+  {n:'Abyss Walker',d:'Reach run level 25',ic:'diamond',t:s=>Number(s.level)>=25},
+  {n:'Point Maker',d:'Score 1,000',ic:'star',t:s=>Number(s.score)>=1000},
+  {n:'High Scorer',d:'Score 10,000',ic:'trophy',t:s=>Number(s.score)>=10000},
+  {n:'Settled In',d:'Play for 1 hour',ic:'clock',t:s=>s.secs>=3600},
+  {n:'Regular',d:'Play for 10 hours',ic:'flag',t:s=>s.secs>=36000}
+];
+function renderMilestones(s){
+  const got = MILESTONES.map(m=>!!m.t(s));
+  const n = got.filter(Boolean).length, pct = Math.round(n/MILESTONES.length*100)+'%';
+  const html = MILESTONES.map((m,i)=>`<div class="a${got[i]?'':' lock'}" title="${escapeHtml(m.d)}"><div>${ic(got[i]?m.ic:'lock')}</div><b>${escapeHtml(m.n)}</b>${escapeHtml(m.d)}</div>`).join('');
+  $('ach').innerHTML = html; $('ach-full').innerHTML = html;
+  ['ms-count','ms-count2'].forEach(id=>$(id).textContent=`${n} of ${MILESTONES.length} unlocked`);
+  $('ms-bar').style.width = pct; $('ms-bar2').style.width = pct;
+  $('stat-ms').innerHTML = `${n}<i>/${MILESTONES.length}</i>`;
+  $('count-ms').textContent = n;
+}
+function humanKey(k){return String(k).replace(/_/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());}
+function fmtVal(k,v){
+  if(v===null||v===undefined)return '—';
+  if(/seconds$/i.test(k)&&typeof v==='number')return fmtDuration(v);
+  if(typeof v==='object')return JSON.stringify(v).slice(0,80);
+  return String(v);
+}
+function renderSaveDetail(s){
+  $('gd-save-badge').textContent = s.has ? 'Synced' : 'Empty';
+  $('gd-save-badge').className = 'badge' + (s.has ? '' : ' mut');
+  const src = Object.keys(s.meta).length ? s.meta : s.saveObj;
+  const rows = Object.entries(src||{}).filter(([,v])=>typeof v!=='object'||v===null).slice(0,14);
+  if(s.has){
+    rows.push(['last_synced', new Date(activeSaveRow.updated_at).toLocaleString()]);
+    const size = new Blob([JSON.stringify(activeSaveRow.save_data||{})]).size;
+    rows.push(['save_size', size<1024 ? size+' B' : (size/1024).toFixed(1)+' KB']);
+  }
+  $('save-kv').innerHTML = rows.length
+    ? rows.map(([k,v])=>`<tr><td>${escapeHtml(humanKey(k))}</td><td>${escapeHtml(fmtVal(k,v))}</td></tr>`).join('')
+    : '<tr><td colspan="2" class="empty">Nothing stored yet. Sign in to Hyperton with this Floats ID and your run will appear here.</td></tr>';
+  $('raw-panel').classList.toggle('hidden', !s.has);
+  if(s.has) $('save-raw').textContent = JSON.stringify(activeSaveRow.save_data ?? {}, null, 2).slice(0, 20000);
+}
+function copyRawSave(){
+  const t = JSON.stringify(activeSaveRow?.save_data ?? {}, null, 2);
+  navigator.clipboard?.writeText(t).then(()=>showToast('Save JSON copied','success')).catch(()=>showToast('Copy failed','error'));
+}
+
+// --- Activity --------------------------------------------------------------
+function renderFeed(){
+  const p=activeProfile, u=activeSession?.user, s=saveStats(), items=[];
+  if(activeSaveRow?.updated_at) items.push({t:activeSaveRow.updated_at,ic:'cloud',b:'Hyperton cloud save synced',d:`Level ${s.level} · ${s.stage}`});
+  if(p?.updated_at && p?.created_at && new Date(p.updated_at)-new Date(p.created_at)>60000) items.push({t:p.updated_at,ic:'user',b:'Profile updated',d:p.bio||'Display name, handle or picture changed'});
+  if(u?.last_sign_in_at) items.push({t:u.last_sign_in_at,ic:'key',b:'Signed in',d:'via '+providerName(u)});
+  const created = p?.created_at || u?.created_at;
+  if(created) items.push({t:created,ic:'spark',b:'Floats ID created',d:`@${p?.username}#${p?.tag}`});
+  items.sort((a,b)=>new Date(b.t)-new Date(a.t));
+  $('feed').innerHTML = items.length
+    ? items.map(i=>`<li><span class="fi">${ic(i.ic)}</span><div><b>${escapeHtml(i.b)}</b><span>${escapeHtml(i.d)} · ${relTime(i.t)}</span></div></li>`).join('')
+    : '<li class="empty">No activity yet.</li>';
+}
+
+// --- Helpers ---------------------------------------------------------------
+function fmtDuration(sec){const m=Math.floor(sec/60);if(m<60)return m+'m';return Math.floor(m/60)+'h '+(m%60)+'m';}
+function relTime(t){
+  const d=(Date.now()-new Date(t))/1000;
+  if(d<60)return 'just now';
+  if(d<3600)return Math.floor(d/60)+'m ago';
+  if(d<86400)return Math.floor(d/3600)+'h ago';
+  if(d<86400*7)return Math.floor(d/86400)+'d ago';
+  return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+}
+function providerName(u){const p=u?.app_metadata?.provider||'email';return p==='email'?'Email':p.charAt(0).toUpperCase()+p.slice(1);}
+function greeting(){const h=new Date().getHours();return h<5?'Late night':h<12?'Good morning':h<18?'Good afternoon':'Good evening';}
+function setText(id,v){const el=$(id);if(el)el.textContent=v;}
+function setBusy(btn,on){if(!btn)return;btn.classList.toggle('busy',on);btn.disabled=on;}
+function hideBoot(){const b=$('boot');if(b&&!b.classList.contains('out')){b.classList.add('out');setTimeout(()=>b.remove(),400);}}
+
+// --- Preferences -----------------------------------------------------------
+const ACCENTS = {violet:['#8a3ffc','#7a2cf0'],cyan:['#4dd8f0','#0a8fae'],rose:['#ff7fa8','#d0386c'],lime:['#93e063','#3f9a1f'],amber:['#ffb24d','#c86f08']};
+function loadPrefs(){try{return {accent:'violet',motion:true,start:'home',last:'home',...JSON.parse(localStorage.getItem('floats.prefs')||'{}')};}catch{return {accent:'violet',motion:true,start:'home',last:'home'};}}
+let prefs = loadPrefs();
+function savePrefs(){try{localStorage.setItem('floats.prefs',JSON.stringify(prefs));}catch{}}
+function applyPrefs(){
+  const r=document.documentElement;
+  if(prefs.accent==='violet')delete r.dataset.accent;else r.dataset.accent=prefs.accent;
+  if(prefs.motion)delete r.dataset.motion;else r.dataset.motion='off';
+  const st=$('fg2');if(st)st.setAttribute('stop-color',(ACCENTS[prefs.accent]||ACCENTS.violet)[1]);
+  $('swatches').innerHTML=Object.entries(ACCENTS).map(([k,v])=>`<button type="button" class="${k===prefs.accent?'on':''}" style="background:${v[0]}" title="${k}" aria-label="${k} accent" onclick="setPref('accent','${k}')"></button>`).join('');
+  $('tog-motion').setAttribute('aria-checked',String(!!prefs.motion));
+  document.querySelectorAll('#seg-start button').forEach(b=>b.classList.toggle('on',b.dataset.v===prefs.start));
+}
+function setPref(k,v){prefs[k]=v;savePrefs();applyPrefs();}
+function togglePref(k){setPref(k,!prefs[k]);}
+
+// --- User menu -------------------------------------------------------------
+function toggleUserMenu(e){
+  e.stopPropagation();
+  const open=$('user-menu');if(open){open.remove();return;}
+  const r=$('me-btn').getBoundingClientRect();
+  const m=document.createElement('div');m.className='menu';m.id='user-menu';m.setAttribute('role','menu');
+  m.style.left=r.left+'px';m.style.bottom=(window.innerHeight-r.top+8)+'px';m.style.position='fixed';m.style.width=r.width+'px';
+  m.innerHTML=`<button onclick="showPane('profile')">${ic('user')}View profile</button><button onclick="showPane('settings')">${ic('sliders')}Settings</button><button onclick="copyFloatsId()">${ic('copy')}Copy Floats ID</button><hr><button class="danger" onclick="signOut()">${ic('logout')}Sign out</button>`;
+  document.body.appendChild(m);
+}
+function closeUserMenu(){$('user-menu')?.remove();}
+document.addEventListener('click',closeUserMenu);
+
+// --- Command palette -------------------------------------------------------
+let palIdx=0, palItems=[];
+function commands(){
+  return [
+    {l:'Play Hyperton',k:'Game',ic:'play',r:openHypertonPreviewModal},
+    {l:'Hyperton details',k:'Game',ic:'info',r:()=>openGame('hyperton')},
+    {l:'Hyperton cloud save',k:'Game',ic:'cloud',r:()=>{openGame('hyperton');setGameTab('save');}},
+    {l:'Sync cloud save',k:'Action',ic:'refresh',r:refreshHypertonSave},
+    {l:'Go to Home',k:'Page',ic:'home',r:()=>showPane('home')},
+    {l:'Go to Library',k:'Page',ic:'grid',r:()=>showPane('library')},
+    {l:'Go to Profile',k:'Page',ic:'user',r:()=>showPane('profile')},
+    {l:'Edit profile',k:'Page',ic:'sliders',r:()=>{showPane('settings');setTimeout(()=>$('edit-display-name').focus(),50);}},
+    {l:'Security & password',k:'Page',ic:'shield',r:()=>showPane('account')},
+    {l:'Copy Floats ID',k:'Action',ic:'copy',r:copyFloatsId},
+    ...Object.keys(ACCENTS).map(a=>({l:`Accent: ${a}`,k:'Theme',ic:'palette',r:()=>setPref('accent',a)})),
+    {l:prefs.motion?'Turn animations off':'Turn animations on',k:'Theme',ic:'sliders',r:()=>togglePref('motion')},
+    {l:'Sign out',k:'Account',ic:'logout',r:signOut}
+  ];
+}
+function openPalette(){if($('profile-view').classList.contains('hidden'))return;closeUserMenu();$('palette').classList.add('on');$('pal-in').value='';palIdx=0;renderPalette();$('pal-in').focus();}
+function closePalette(){$('palette').classList.remove('on');$('pal-in').blur();}
+function renderPalette(){
+  const q=$('pal-in').value.trim().toLowerCase();
+  palItems=commands().filter(c=>!q||q.split(/\s+/).every(w=>(c.l+' '+c.k).toLowerCase().includes(w)));
+  palIdx=Math.min(palIdx,Math.max(0,palItems.length-1));
+  $('pal-list').innerHTML=palItems.length?palItems.map((c,i)=>`<li class="${i===palIdx?'on':''}" onmousemove="palHover(${i})" onclick="runPal(${i})">${ic(c.ic)}${escapeHtml(c.l)}<small>${c.k}</small></li>`).join(''):'<li class="empty" style="justify-content:center">No matches</li>';
+}
+function palHover(i){if(i!==palIdx){palIdx=i;renderPalette();}}
+function runPal(i){const c=palItems[i];if(!c)return;closePalette();c.r();}
+function paletteKey(e){
+  if(e.key==='ArrowDown'){e.preventDefault();palIdx=(palIdx+1)%Math.max(1,palItems.length);renderPalette();$('pal-list').children[palIdx]?.scrollIntoView({block:'nearest'});}
+  else if(e.key==='ArrowUp'){e.preventDefault();palIdx=(palIdx-1+palItems.length)%Math.max(1,palItems.length);renderPalette();$('pal-list').children[palIdx]?.scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'){e.preventDefault();runPal(palIdx);}
+}
+
+// --- Keyboard --------------------------------------------------------------
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closePalette();closeHypertonPreviewModal();closeUserMenu();return;}
+  const inApp=!$('profile-view').classList.contains('hidden');
+  if(!inApp)return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('palette').classList.contains('on')?closePalette():openPalette();return;}
+  const t=e.target, typing=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable);
+  if(typing||e.ctrlKey||e.metaKey||e.altKey||$('palette').classList.contains('on')||$('hyperton-modal').classList.contains('on'))return;
+  const n=parseInt(e.key,10);
+  if(n>=1&&n<=NAV_KEYS.length){showPane(NAV_KEYS[n-1]);}
+  else if(e.key==='/'){e.preventDefault();openPalette();}
+});
+
+// --- Account actions -------------------------------------------------------
+async function handleChangePassword(e){
+  e.preventDefault();
+  const pw=$('cp-new').value,pw2=$('cp-confirm').value,er=$('cp-error'),btn=$('cp-btn');
+  er.classList.add('hidden');
+  if(pw.length<8){er.textContent='Use a password with at least 8 characters.';er.classList.remove('hidden');return;}
+  if(pw!==pw2){er.textContent='The passwords don’t match.';er.classList.remove('hidden');return;}
+  setBusy(btn,true);
+  const {error}=await sb.auth.updateUser({password:pw});
+  setBusy(btn,false);
+  if(error){er.textContent=error.message;er.classList.remove('hidden');return;}
+  $('cp-new').value='';$('cp-confirm').value='';
+  showToast('Password updated','success');
+}
+async function signOutEverywhere(){
+  if(!confirm('Sign out of Floats ID on every device and browser?'))return;
+  const {error}=await sb.auth.signOut({scope:'global'});
+  if(error){showToast(error.message,'error');return;}
+  activeSession=null;activeProfile=null;activeSaveRow=null;paneReady=false;
+  showToast('Signed out on all devices','success');
+  renderAuthView();
+}
+function launchHyperton(){
+  if(HYPERTON_URL){window.open(HYPERTON_URL,'_blank','noopener');closeHypertonPreviewModal();return;}
+  showToast('Hyperton launch link isn’t configured yet.','error');
+}
+function updateCharCounts(){
+  document.querySelectorAll('.charc').forEach(c=>{const i=$(c.dataset.for);if(i)c.textContent=`${i.value.length}/${i.maxLength}`;});
+}
 </script>
 </body>
 </html>
