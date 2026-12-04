@@ -85,7 +85,8 @@
   }
   function friendlyAuthError(ex, fallback) {
     const m = String((ex && ex.message) || '');
-    if (/sending .*email|confirmation email|smtp/i.test(m) || (ex && ex.status === 500)) return 'We couldn\'t send your verification email right now. Please try again in a few minutes.';
+    if (/sending .*email|confirmation email|smtp/i.test(m)) return 'We couldn\'t send your verification email right now. Please try again in a few minutes.';
+    if (/database error|saving new user/i.test(m)) return 'We couldn\'t create your Floats ID. Try a slightly different name.';
     if (/rate limit|too many|security purposes/i.test(m)) return 'Too many tries. Wait a minute, then try again.';
     return m || fallback;
   }

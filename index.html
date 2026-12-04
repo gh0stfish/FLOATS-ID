@@ -11,6 +11,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sdk/floats-sdk.js"></script>
 <style>
+.hint{margin:8px 2px 0;font-size:13px;color:var(--warn)}.hint button{color:var(--pur2);font-weight:600;text-decoration:underline;padding:0}
 .fine-print{margin:12px 2px 0;font-size:11.5px;line-height:1.45;color:var(--mut);text-align:center}
 :root{--bg:#07060a;--p1:#0e0c14;--p2:#15121e;--p3:#1d182b;--line:#262033;--line2:#3a2f50;--txt:#ece8f6;--mut:#8d84a3;--pur:#8a3ffc;--pur2:#a66bff;--rgb:138,63,252;--ok:#5be3a3;--err:#ff5d7a;--warn:#ffc75d;--rail:236px;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-accent=cyan]{--pur:#0fa3c4;--pur2:#4dd8f0;--rgb:15,163,196}
@@ -428,7 +429,8 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
             <span id="signup-tag-badge" class="tag mono">#0000</span>
             <button type="button" onclick="rerollTag()" title="Reroll tag" class="sm" style="padding:6px;font-size:16px">&#8635;</button></div>
         </div>
-        <div class="f"><label>Email</label><input id="signup-email" type="email" required placeholder="you@example.com" autocomplete="email"></div>
+        <div class="f"><label>Email</label><input id="signup-email" type="email" required placeholder="you@example.com" autocomplete="email" oninput="checkEmailTypo()" onblur="checkEmailTypo()">
+          <p id="signup-email-hint" class="hint hidden"></p></div>
         <div class="f"><label>Password</label><input id="signup-password" type="password" required minlength="8" placeholder="Min. 8 characters" autocomplete="new-password"></div>
         <p id="signup-error" class="err hidden"></p>
         <button id="signup-btn" class="btn block" type="submit">Claim Floats ID</button>
@@ -1032,7 +1034,18 @@ async function handleSignUp(e){
   if(username.length<3){er.textContent='Handle must be at least 3 characters.';er.classList.remove('hidden');return;}
   if(displayName.length<2){er.textContent='Display name must be at least 2 characters.';er.classList.remove('hidden');return;}
   if(password.length<8){er.textContent='Use a password with at least 8 characters.';er.classList.remove('hidden');return;}
+  const typo=emailTypo(email);
+  if(typo && $('signup-email').dataset.typoWarned!==email){
+    $('signup-email').dataset.typoWarned=email; checkEmailTypo();
+    er.textContent=`Check your email: did you mean ${typo}? Tap Claim again if ${email} is right.`;er.classList.remove('hidden');return;
+  }
   btn.disabled=true;
+  // Handle#tag must be unique: quietly pick a free tag if this one is taken.
+  for(let i=0;i<8;i++){
+    const {data:taken,error:hErr}=await sb.rpc('handle_taken',{p_username:username,p_tag:currentTag});
+    if(hErr||!taken)break;
+    rerollTag();
+  }
   const {data,error}=await sb.auth.signUp({email,password,options:{data:{
     full_name:displayName,display_name:displayName,username,tag:currentTag,avatar_url:PRESETS[0]
   }}});
@@ -1063,11 +1076,34 @@ async function handleSignUp(e){
   showToast('Verification code sent. Check your inbox.','success');
 }
 
+/** Common email-domain slips: hillary@gmial.com -> hillary@gmail.com. */
+const EMAIL_DOMAINS=['gmail.com','yahoo.com','outlook.com','hotmail.com','icloud.com','live.com','aol.com','proton.me','protonmail.com','ymail.com'];
+function emailTypo(email){
+  const m=/^([^@\s]+)@([^@\s]+)$/.exec(String(email||'').trim().toLowerCase()); if(!m)return null;
+  const dom=m[2]; if(EMAIL_DOMAINS.includes(dom))return null;
+  const dist=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i,...Array(b.length).fill(0)]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+    for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+      if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}return d[a.length][b.length];};
+  let best=null,bd=3;
+  for(const d of EMAIL_DOMAINS){const x=dist(dom,d);if(x<bd){bd=x;best=d;}}
+  return best&&bd<=2?m[1]+'@'+best:null;
+}
+function checkEmailTypo(){
+  const inp=$('signup-email'),h=$('signup-email-hint'),fix=emailTypo(inp.value);
+  if(!fix){h.classList.add('hidden');return;}
+  h.innerHTML='';h.append('Did you mean ');
+  const b=document.createElement('button');b.type='button';b.textContent=fix;
+  b.onclick=()=>{inp.value=fix;h.classList.add('hidden');inp.dataset.typoWarned='';};
+  h.append(b,'?');h.classList.remove('hidden');
+}
+
 /** Turn Supabase's email errors into something a player can act on. */
 function friendlyAuthError(error){
   const m=String(error?.message||'');
-  if(/sending .*email|confirmation email|recovery email|smtp/i.test(m)||error?.status===500)
+  if(/sending .*email|confirmation email|recovery email|smtp/i.test(m))
     return "We couldn't send the email right now. Please try again in a few minutes. If it keeps happening, tell the Floats team.";
+  if(/database error|saving new user/i.test(m))
+    return 'We couldn\'t create your Floats ID. Tap ↻ for a new tag (or change your handle) and try again.';
   if(/rate limit|too many|security purposes/i.test(m)) return 'Too many tries. Wait a minute, then try again.';
   if(/invalid.*email|email.*invalid/i.test(m)) return 'That email address doesn\'t look right.';
   return m||'Something went wrong. Please try again.';
