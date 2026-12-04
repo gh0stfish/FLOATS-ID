@@ -13,7 +13,8 @@ and an **Up next** list of the goals you are closest to. It refreshes when you c
 | --- | --- |
 | `index.html` | the launcher (single file, Supabase JS from the CDN) |
 | `sdk/floats-sdk.js` | **Floats SDK**, the canonical copy. Sign-in page, corner account button, sign-in popup, "sign in or play as a guest" prompt, achievement toasts, cloud saves. Each game ships its own copy (`Repercussions/js/floats-sdk.js`, `Hyperton/public/floats-sdk.js`); update them together. |
-| `supabase/migrations/` | database schema for cloud saves and achievements (already applied to the Floats project) |
+| `admin/` | **Analytics dashboard**, owner only: players, sign-ins, play sessions, time played, guests, devices |
+| `supabase/migrations/` | database schema for cloud saves, achievements and analytics (already applied to the Floats project) |
 
 ## Data (Supabase project "Floats")
 
@@ -30,6 +31,32 @@ All player tables use row-level security: a player can only read and write their
 
 Add a row to `achievement_defs` (new migration) and the same id, title and target to the game's catalog
 (`Repercussions/js/floats.js` or `Hyperton/src/helpers/floats.ts`), plus a progress value for it.
+
+## Analytics
+
+Open **`/FLOATS-ID/admin/`**, or **Analytics** in the account menu (only admins see it).
+
+What is recorded:
+
+- **Sign-ups and sign-ins** (`account_events`): a database trigger on Supabase Auth logs every real sign-in, from the
+  launcher or any game. Token refreshes are not counted.
+- **Play sessions** (`play_sessions`): the SDK opens a session whenever the launcher or a game is opened, guests included,
+  and reports play time about once a minute and when the tab is hidden or closed. Only time the page is on screen and in
+  use counts: after 3 minutes without a tap, key or mouse move it stops counting, and after 30 minutes away the next
+  visit is a new session. Each session keeps the game, device type, browser, OS, time zone (a rough location),
+  language and the site that sent the visitor. No IP addresses.
+- Guests get a random visitor id in `localStorage`, so the same device counts as one visitor across the launcher and
+  both games.
+
+Nobody can read these tables directly (row-level security with no policies). The SDK writes through
+`track_session_start` / `track_session_ping`, and the dashboard reads through `admin_overview` / `admin_player`,
+which refuse anyone who is not in `floats_admins`. To add an admin, in the SQL editor:
+
+```sql
+insert into public.floats_admins (user_id) select id from auth.users where email = 'friend@example.com';
+```
+
+A game can opt out with `Floats.init({ ..., track: false })`.
 
 ## Google sign-in
 

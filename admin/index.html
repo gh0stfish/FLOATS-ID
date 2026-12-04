@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Floats · Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#07060a;--p1:#0e0c14;--p2:#15121e;--p3:#1d182b;--line:#262033;--line2:#3a2f50;
+  --txt:#ece8f6;--mut:#8d84a3;--pur:#8a3ffc;--pur2:#a66bff;--ok:#5be3a3;--err:#ff5d7a;
+  /* chart roles (validated on the #0e0c14 panel: dark categorical slots 1-3, all pairs) */
+  --surface:#0e0c14;--grid:#221c2e;--axis:#3a2f50;
+  --g-hyperton:#338ced;--g-repercussion:#e76624;--g-launcher:#00a888;--g-other:#9c9c9c;
+  --people:#9887ef;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--txt);font:14px/1.5 'Barlow',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+h1,h2,h3,.cond{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;font-weight:700;letter-spacing:.06em}
+button,select{font:inherit;color:inherit}
+a{color:var(--pur2)}
+:focus-visible{outline:2px solid var(--pur2);outline-offset:2px}
+.hidden{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+.mut{color:var(--mut)}
+
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px clamp(14px,3vw,32px);
+  background:rgba(7,6,10,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top h1{font-size:22px;display:flex;align-items:center;gap:10px}
+.top h1 small{font:600 11px 'Barlow',sans-serif;letter-spacing:.16em;color:var(--mut);padding:3px 8px;border:1px solid var(--line2)}
+.top .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line2)}
+.seg button{background:none;border:0;padding:7px 12px;cursor:pointer;color:var(--mut);font-weight:600;font-size:13px}
+.seg button.on{background:var(--p3);color:var(--txt)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;background:var(--p3);border:1px solid var(--line2);cursor:pointer;
+  font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--txt)}
+.btn:hover{border-color:var(--pur2)}
+.stamp{font-size:12px;color:var(--mut)}
+
+main{padding:20px clamp(14px,3vw,32px) 60px;max-width:1400px;margin:0 auto;display:grid;gap:18px}
+.gate{max-width:440px;margin:18vh auto 0;padding:30px;background:var(--p1);border:1px solid var(--line);text-align:center}
+.gate h2{font-size:22px;margin-bottom:8px}.gate p{color:var(--mut);margin-bottom:18px}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.tile{background:var(--p1);border:1px solid var(--line);padding:14px 16px}
+.tile small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:600 10.5px 'Barlow',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.tile b{display:block;font:700 28px/1.15 'Barlow Condensed',sans-serif;letter-spacing:.02em;margin-top:6px;white-space:nowrap}
+.tile span{font-size:12px;color:var(--mut)}
+.tile.live b{display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(91,227,163,.6);animation:pulse 2s infinite}
+.dot.off{background:var(--line2);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(91,227,163,0)}100%{box-shadow:0 0 0 0 rgba(91,227,163,0)}}
+
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:980px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:var(--p1);border:1px solid var(--line);padding:16px 18px;min-width:0}
+.card h2{font-size:15px;margin-bottom:2px}
+.card .sub{font-size:12.5px;color:var(--mut);margin-bottom:12px}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--txt);margin:-4px 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{fill:var(--mut);font:11px 'Barlow',sans-serif}
+.chart .gl{stroke:var(--grid);stroke-width:1}
+.chart .ax{stroke:var(--axis);stroke-width:1}
+.chart .hit{fill:transparent;cursor:crosshair}
+.chart .hit:hover,.chart .hit.on{fill:rgba(166,107,255,.07)}
+.tip{position:absolute;z-index:3;pointer-events:none;min-width:150px;background:#1b1626;border:1px solid var(--line2);padding:9px 11px;font-size:12.5px;
+  box-shadow:0 10px 30px rgba(0,0,0,.5);transform:translate(-50%,calc(-100% - 10px));white-space:nowrap}
+.tip b{display:block;font-weight:600;margin-bottom:4px}
+.tip div{display:flex;justify-content:space-between;gap:16px}
+.tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+details.tbl{margin-top:8px;font-size:12.5px}
+details.tbl summary{cursor:pointer;color:var(--mut)}
+details.tbl table{margin-top:8px}
+
+.bars{display:grid;gap:8px}
+.bar-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:13px}
+.bar-row .track{grid-column:1/-1;height:6px;background:var(--p3);border-radius:0 3px 3px 0}
+.bar-row .fill{height:100%;background:var(--people);border-radius:0 3px 3px 0;min-width:2px}
+.bar-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{color:var(--mut);font-size:13px;padding:10px 0}
+
+.tablewrap{overflow-x:auto;margin:0 -18px;padding:0 18px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font:600 10.5px 'Barlow',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line2);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+td.r,th.r{text-align:right}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:var(--p2)}
+.who{display:flex;align-items:center;gap:10px;min-width:180px}
+.who img,.who .av{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--p3);flex:none;display:grid;place-items:center;font-size:12px;color:var(--mut)}
+.who b{font-weight:600;display:block;line-height:1.2}
+.who small{color:var(--mut);font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:2px 8px;background:var(--p3);white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.prog{font-size:12px;color:var(--mut);line-height:1.45;min-width:200px;white-space:normal}
+.prog b{color:var(--txt);font-weight:600}
+.gameline{display:flex;gap:6px;flex-wrap:wrap;min-width:200px;white-space:nowrap}
+
+.drawer{position:fixed;inset:0;z-index:20;display:flex;justify-content:flex-end;background:rgba(0,0,0,.55)}
+.drawer .panel{width:min(640px,100%);height:100%;overflow:auto;background:var(--p1);border-left:1px solid var(--line2);padding:20px 22px 40px}
+.drawer .panel h2{font-size:22px}
+.drawer .close{float:right}
+.drawer h3{font-size:13px;color:var(--mut);margin:22px 0 8px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
+.kv div{background:var(--p2);padding:10px 12px}
+.kv small{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.kv b{font-weight:600}
+.err{color:var(--err)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Floats analytics <small>Owner only</small></h1>
+  <span class="sp"></span>
+  <div class="seg" id="range" role="group" aria-label="Date range">
+    <button data-d="1">Today</button><button data-d="7" class="on">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button>
+  </div>
+  <button class="btn" id="refresh" type="button">Refresh</button>
+  <a class="btn" href="../">Back to Floats</a>
+  <span class="stamp" id="stamp"></span>
+</header>
+
+<div id="gate" class="gate hidden"></div>
+
+<main id="app" class="hidden">
+  <section class="tiles" id="tiles" aria-label="Totals"></section>
+
+  <section class="grid2">
+    <div class="card">
+      <div class="card-head"><div><h2>Time played per day</h2><p class="sub">Minutes on screen and in use, by game</p></div></div>
+      <div class="legend" id="lg-time"></div>
+      <div class="chart" id="ch-time"></div>
+      <details class="tbl"><summary>Show as table</summary><div class="tablewrap" id="tb-time"></div></details>
+    </div>
+    <div class="card">
+      <h2>Online now</h2><p class="sub">Active in the last 3 minutes</p>
+      <div id="online"></div>
+      <h2 style="margin-top:18px">Games</h2><p class="sub">In the selected range</p>
+      <div id="games"></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>People per day</h2><p class="sub">Unique visitors (guests and signed-in players)</p>
+      <div class="chart" id="ch-people"></div>
+    </div>
+    <div class="card">
+      <h2>When people play</h2><p class="sub" id="hours-sub">Game sessions started, by hour</p>
+      <div class="chart" id="ch-hours"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Players</h2><p class="sub">Every Floats ID. Click a player for their full history.</p>
+    <div class="tablewrap"><table id="players"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Recent sessions</h2><p class="sub">Newest first, guests included (up to 200)</p>
+    <div class="tablewrap"><table id="sessions"></table></div>
+  </section>
+
+  <section class="grid3">
+    <div class="card"><h2>Devices</h2><p class="sub">Unique visitors</p><div class="bars" id="devices"></div>
+      <h2 style="margin-top:18px">Browsers</h2><p class="sub">Unique visitors</p><div class="bars" id="browsers"></div></div>
+    <div class="card"><h2>Where</h2><p class="sub">Device time zone, a rough location</p><div class="bars" id="timezones"></div></div>
+    <div class="card"><h2>Came from</h2><p class="sub">The site that sent them</p><div class="bars" id="referrers"></div>
+      <h2 style="margin-top:18px">Sign-ins</h2><p class="sub">Sign-ups and sign-ins</p><div id="signins"></div></div>
+  </section>
+</main>
+
+<div id="drawer" class="drawer hidden" role="dialog" aria-modal="true" aria-labelledby="dr-title"><div class="panel" id="dr-panel"></div></div>
+
+<script>
+const SUPABASE_URL = 'https://qcmevhlnsmjvtvnnzcxc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_QCBr5IhW8bhaeIp4KG0Vkw_9VswUn7r';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const TZ = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } })();
+const GAMES = { hyperton: 'Hyperton', repercussion: 'Repercussion', launcher: 'Launcher' };
+const GAME_ORDER = ['hyperton', 'repercussion', 'launcher'];
+const color = (g) => `var(--g-${GAME_ORDER.includes(g) ? g : 'other'})`;
+const gname = (g) => GAMES[g] || g;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const n = (v) => Number(v || 0).toLocaleString();
+let days = 7, data = null, timer = null;
+
+function dur(sec) {
+  sec = Math.round(sec || 0);
+  if (sec < 60) return sec + 's';
+  const m = Math.round(sec / 60);
+  if (m < 60) return m + 'm';
+  const h = Math.floor(m / 60), r = m % 60;
+  return h + 'h' + (r ? ' ' + String(r).padStart(2, '0') + 'm' : '');
+}
+function ago(ts) {
+  if (!ts) return '—';
+  const s = (Date.now() - new Date(ts).getTime()) / 1000;
+  if (s < 90) return 'just now';
+  if (s < 3600) return Math.round(s / 60) + ' min ago';
+  if (s < 86400) return Math.round(s / 3600) + ' h ago';
+  if (s < 86400 * 30) return Math.round(s / 86400) + ' d ago';
+  return new Date(ts).toLocaleDateString();
+}
+const when = (ts) => ts ? new Date(ts).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—';
+const dayLabel = (d, long) => new Date(d + 'T12:00:00').toLocaleDateString([], long ? { weekday: 'short', month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric' });
+const guestName = (v) => 'Guest ' + String(v || '').slice(1, 5).toUpperCase();
+const refName = (r) => !r ? 'Direct / typed in' : r.startsWith('floats:') ? (r === 'floats:FLOATS-ID' ? 'Floats launcher' : 'Floats · ' + r.slice(7)) : r;
+const avatar = (p) => p.avatar_url ? `<img src="${esc(p.avatar_url)}" alt="">` : `<span class="av">${esc((p.display_name || '?').slice(0, 1))}</span>`;
+
+/* ---------------- auth gate ---------------- */
+function gate(title, text, action) {
+  $('app').classList.add('hidden');
+  $('gate').classList.remove('hidden');
+  $('gate').innerHTML = `<h2>${esc(title)}</h2><p>${esc(text)}</p>${action || ''}`;
+}
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return gate('Sign in first', 'Analytics are only for the Floats owner. Sign in on the launcher, then come back.', '<a class="btn" href="../">Open Floats</a>');
+  const { data: ok, error } = await sb.rpc('is_floats_admin');
+  if (error) return gate('Could not check access', error.message, '<button class="btn" onclick="boot()">Try again</button>');
+  if (!ok) return gate('Owner only', 'This account is not a Floats admin.', '<a class="btn" href="../">Back to Floats</a>');
+  $('gate').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  await load();
+  clearInterval(timer);
+  timer = setInterval(() => { if (document.visibilityState === 'visible') load(true); }, 60000);
+}
+
+async function load(quiet) {
+  if (!quiet) $('stamp').textContent = 'Loading…';
+  const { data: d, error } = await sb.rpc('admin_overview', { p_days: days, p_tz: TZ });
+  if (error) { $('stamp').innerHTML = `<span class="err">${esc(error.message)}</span>`; return; }
+  data = d;
+  render();
+  $('stamp').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  const t = data.totals;
+  const range = days === 1 ? 'today' : `last ${days} days`;
+  const tiles = [
+    { k: 'Online now', v: n(t.online_now), s: 'in the last 3 minutes', live: true },
+    { k: 'Visitors', v: n(t.visitors), s: range },
+    { k: 'Players', v: n(t.players), s: 'signed in, ' + range },
+    { k: 'Guests', v: n(t.guests), s: 'never signed in, ' + range },
+    { k: 'Time played', v: dur(t.seconds), s: range },
+    { k: 'Game sessions', v: n(t.plays), s: range },
+    { k: 'Sign-ins', v: n(t.sign_ins), s: range },
+    { k: 'Floats IDs', v: n(t.accounts), s: `${n(t.new_accounts)} new, ${range}` }
+  ];
+  $('tiles').innerHTML = tiles.map((x) => `<div class="tile${x.live ? ' live' : ''}"><small>${x.k}</small><b class="num">${x.live ? `<i class="dot${t.online_now ? '' : ' off'}"></i>` : ''}${x.v}</b><span>${x.s}</span></div>`).join('');
+
+  renderTime();
+  renderPeople();
+  renderHours();
+  renderOnline();
+  renderGames();
+  renderPlayers();
+  renderSessions();
+  bars('devices', data.devices, (k) => k ? k[0].toUpperCase() + k.slice(1) : 'Unknown');
+  bars('browsers', data.browsers, (k) => k || 'Unknown');
+  bars('timezones', data.timezones, (k) => k ? k.replace(/_/g, ' ') : 'Unknown');
+  bars('referrers', data.referrers, refName);
+  $('signins').innerHTML = data.sign_ins.length ? `<table><tbody>${data.sign_ins.slice(0, 12).map((e) =>
+    `<tr><td>${esc(e.name || 'Player')}</td><td class="mut">${e.kind === 'sign_up' ? 'Joined' : 'Signed in'}</td><td class="r mut">${when(e.at)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">No sign-ins in this range.</p>';
+}
+
+function gamesInRange() {
+  const seen = new Set();
+  data.daily.forEach((d) => Object.keys(d.by_game || {}).forEach((g) => seen.add(g)));
+  return [...GAME_ORDER.filter((g) => seen.has(g)), ...[...seen].filter((g) => !GAME_ORDER.includes(g)).sort()];
+}
+
+function renderTime() {
+  const games = gamesInRange();
+  const shown = games.length ? games : ['hyperton', 'repercussion'];
+  $('lg-time').innerHTML = shown.map((g) => `<span><i style="background:${color(g)}"></i>${esc(gname(g))}</span>`).join('');
+  barChart($('ch-time'), data.daily, shown.map((g) => ({ key: g, label: gname(g), color: color(g), get: (d) => (d.by_game?.[g] || 0) / 60 })),
+    { fmt: (v) => dur(v * 60), axis: (v) => dur(v * 60), total: 'Total', steps: [5, 10, 15, 30, 60, 120, 180, 240, 360, 480, 720, 1200, 1800, 3000, 6000] });
+  $('tb-time').innerHTML = `<table><thead><tr><th>Day</th>${shown.map((g) => `<th class="r">${esc(gname(g))}</th>`).join('')}<th class="r">Visitors</th></tr></thead><tbody>${
+    data.daily.slice().reverse().map((d) => `<tr><td>${dayLabel(d.day, true)}</td>${shown.map((g) => `<td class="r num">${dur(d.by_game?.[g] || 0)}</td>`).join('')}<td class="r num">${n(d.visitors)}</td></tr>`).join('')}</tbody></table>`;
+}
+function renderPeople() {
+  barChart($('ch-people'), data.daily, [{ key: 'v', label: 'Visitors', color: 'var(--people)', get: (d) => d.visitors }],
+    { fmt: n, axis: (v) => Math.round(v), height: 180, extra: (d) => [['Signed-in players', n(d.players)], ['Game sessions', n(d.plays)]] });
+}
+function renderHours() {
+  const by = {}; (data.hours || []).forEach((h) => { by[h.h] = h.n; });
+  const rows = Array.from({ length: 24 }, (_, h) => ({ h, n: by[h] || 0 }));
+  const lab = (h) => new Date(2000, 0, 1, h).toLocaleTimeString([], { hour: 'numeric' });
+  barChart($('ch-hours'), rows, [{ key: 'n', label: 'Sessions', color: 'var(--people)', get: (r) => r.n }],
+    { fmt: n, axis: (v) => Math.round(v), height: 180, xLabel: (r) => lab(r.h), tipTitle: (r) => `${lab(r.h)} – ${lab((r.h + 1) % 24)}`, every: 6 });
+  $('hours-sub').textContent = `Game sessions started, by hour (${TZ.replace(/_/g, ' ')})`;
+}
+function renderOnline() {
+  $('online').innerHTML = data.online.length ? `<div class="bars">${data.online.map((o) =>
+    `<div class="bar-row"><span><b>${esc(o.name || guestName(o.visitor_id))}</b> <span class="mut">· ${esc(gname(o.game))}</span></span><span class="mut">${dur((new Date(o.last_seen_at) - new Date(o.started_at)) / 1000)}</span></div>`).join('')}</div>`
+    : '<p class="empty">Nobody right now.</p>';
+}
+function renderGames() {
+  const g = data.games;
+  $('games').innerHTML = g.length ? `<table><thead><tr><th>Game</th><th class="r">Time</th><th class="r">Visits</th><th class="r">People</th></tr></thead><tbody>${g.map((r) =>
+    `<tr><td><span class="chip"><i style="background:${color(r.game)}"></i>${esc(gname(r.game))}</span></td><td class="r num">${dur(r.seconds)}</td><td class="r num">${n(r.plays)}</td><td class="r num">${n(r.visitors)}</td></tr>`).join('')}</tbody></table>`
+    : '<p class="empty">No visits in this range yet.</p>';
+}
+
+function progress(p) {
+  const out = [];
+  const rep = p.saves?.repercussion?.meta;
+  if (rep) out.push(`<div><b>Repercussion</b> · ${n(rep.wins)} wins · ${rep.bossDefeated ? 'boss beaten' : `campaign fight ${n(rep.campaignFight || 0)}`}${rep.campaignsCompleted ? ` · ${n(rep.campaignsCompleted)} campaigns` : ''}</div>`);
+  (p.hyperton || []).slice(0, 2).forEach((h) => {
+    const m = h.meta || {};
+    out.push(`<div><b>Hyperton</b> · ${esc(m.characterName || 'Life')} · day ${n(m.day)}${m.job ? ' · ' + esc(m.job) : ''} · $${n(m.money)}${m.powers ? ' · powers' : ''}${m.dead ? ' · died' : ''}</div>`);
+  });
+  if ((p.hyperton || []).length > 2) out.push(`<div>+${p.hyperton.length - 2} more Hyperton lives</div>`);
+  return out.join('') || '<span>No cloud saves yet</span>';
+}
+function gameChips(by) {
+  const ks = Object.keys(by || {}).filter((k) => by[k] > 0).sort((a, b) => by[b] - by[a]);
+  return ks.length ? `<div class="gameline">${ks.map((k) => `<span class="chip"><i style="background:${color(k)}"></i>${esc(gname(k))} ${dur(by[k])}</span>`).join('')}</div>` : '<span class="mut">—</span>';
+}
+function renderPlayers() {
+  const ps = data.players;
+  $('players').innerHTML = `<thead><tr><th>Player</th><th>Email</th><th>Last seen</th><th>Last sign-in</th><th class="r">Sign-ins</th><th class="r">Sessions</th><th>Time played</th><th class="r">Trophies</th><th>Progress</th><th>Joined</th></tr></thead><tbody>${
+    ps.map((p, i) => `<tr class="click" data-i="${i}" tabindex="0">
+      <td><div class="who">${avatar(p)}<span><b>${esc(p.display_name || 'Player')}</b><small>${p.username ? '@' + esc(p.username) + '#' + esc(p.tag) : ''}</small></span></div></td>
+      <td>${esc(p.email || '')}</td>
+      <td title="${esc(when(p.last_seen))}">${ago(p.last_seen)}</td>
+      <td title="${esc(when(p.last_sign_in_at))}">${ago(p.last_sign_in_at)}</td>
+      <td class="r num">${n(p.sign_ins)}</td>
+      <td class="r num">${n(p.plays)}</td>
+      <td>${gameChips(p.by_game)}</td>
+      <td class="r num">${n(p.achievements)}</td>
+      <td class="prog">${progress(p)}</td>
+      <td class="mut">${p.created_at ? new Date(p.created_at).toLocaleDateString() : ''}</td></tr>`).join('')}</tbody>`;
+  $('players').querySelectorAll('tr.click').forEach((tr) => {
+    const open = () => openPlayer(ps[+tr.dataset.i]);
+    tr.addEventListener('click', open);
+    tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
+  });
+}
+function sessionRows(list, withWho) {
+  return list.map((s) => `<tr>
+    <td title="${esc(new Date(s.started_at).toLocaleString())}">${when(s.started_at)}</td>
+    ${withWho ? `<td>${s.user_id ? `<b>${esc(s.name || 'Player')}</b>` : `<span class="mut">${esc(guestName(s.visitor_id))}</span>`}</td>` : ''}
+    <td><span class="chip"><i style="background:${color(s.game)}"></i>${esc(gname(s.game))}</span></td>
+    <td class="r num">${dur(s.active_seconds)}</td>
+    <td>${esc([s.device, s.browser, s.os].filter(Boolean).join(' · ') || '—')}</td>
+    <td class="mut">${esc((s.timezone || '').replace(/_/g, ' ') || '—')}</td>
+    ${withWho ? `<td class="mut">${esc(refName(s.referrer))}</td>` : ''}</tr>`).join('');
+}
+function renderSessions() {
+  $('sessions').innerHTML = data.sessions.length
+    ? `<thead><tr><th>Started</th><th>Who</th><th>Game</th><th class="r">Played</th><th>Device</th><th>Time zone</th><th>Came from</th></tr></thead><tbody>${sessionRows(data.sessions, true)}</tbody>`
+    : '<tbody><tr><td class="empty">No sessions in this range yet. They appear as soon as someone opens the launcher or a game.</td></tr></tbody>';
+}
+function bars(id, list, label) {
+  const max = Math.max(1, ...list.map((x) => x.n));
+  $(id).innerHTML = list.length ? list.slice(0, 8).map((x) =>
+    `<div class="bar-row"><span>${esc(label(x.k))}</span><span class="num">${n(x.n)}</span><div class="track"><div class="fill" style="width:${(x.n / max) * 100}%"></div></div></div>`).join('')
+    : '<p class="empty">No data yet.</p>';
+}
+
+/* ---------------- player drawer ---------------- */
+async function openPlayer(p) {
+  const dr = $('drawer'), panel = $('dr-panel');
+  dr.classList.remove('hidden');
+  panel.innerHTML = `<button class="btn close" type="button" onclick="closePlayer()">Close</button>
+    <div class="who" style="margin-top:4px">${avatar(p)}<span><h2 id="dr-title">${esc(p.display_name || 'Player')}</h2><small>${p.username ? '@' + esc(p.username) + '#' + esc(p.tag) + ' · ' : ''}${esc(p.floats_id || '')}</small></span></div>
+    <div class="kv">
+      <div><small>Email</small><b>${esc(p.email || '—')}</b></div>
+      <div><small>Joined</small><b>${when(p.created_at)}</b></div>
+      <div><small>Last sign-in</small><b>${when(p.last_sign_in_at)}</b></div>
+      <div><small>Last seen</small><b>${when(p.last_seen)}</b></div>
+      <div><small>Time played</small><b>${dur(p.seconds)}</b></div>
+      <div><small>Trophies</small><b>${n(p.achievements)}</b></div>
+    </div>
+    <h3>Time per game</h3>${gameChips(p.by_game)}
+    <h3>Progress</h3><div class="prog">${progress(p)}</div>
+    <div id="dr-more"><p class="empty">Loading history…</p></div>`;
+  panel.querySelector('.close').focus();
+  const { data: d, error } = await sb.rpc('admin_player', { p_user: p.id });
+  const more = $('dr-more');
+  if (!more) return;
+  if (error) { more.innerHTML = `<p class="err">${esc(error.message)}</p>`; return; }
+  more.innerHTML = `
+    <h3>Sessions (${n(d.sessions.length)})</h3>
+    ${d.sessions.length ? `<div class="tablewrap"><table><thead><tr><th>Started</th><th>Game</th><th class="r">Played</th><th>Device</th><th>Time zone</th></tr></thead><tbody>${sessionRows(d.sessions, false)}</tbody></table></div>` : '<p class="empty">No sessions recorded yet.</p>'}
+    <h3>Sign-in history</h3>
+    ${d.events.length ? `<table><tbody>${d.events.map((e) => `<tr><td>${e.kind === 'sign_up' ? 'Created Floats ID' : 'Signed in'}</td><td class="r mut">${when(e.at)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">None.</p>'}
+    <h3>Achievements</h3>
+    ${d.achievements.length ? `<table><tbody>${d.achievements.map((a) => `<tr><td><span class="chip"><i style="background:${color(a.game)}"></i>${esc(gname(a.game))}</span></td><td>${esc(a.title)}</td><td class="r mut">${a.unlocked_at ? 'Unlocked ' + when(a.unlocked_at) : `${n(a.progress)} / ${n(a.target)}`}</td></tr>`).join('')}</tbody></table>` : '<p class="empty">None yet.</p>'}`;
+}
+function closePlayer() { $('drawer').classList.add('hidden'); }
+$('drawer').addEventListener('click', (e) => { if (e.target.id === 'drawer') closePlayer(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePlayer(); });
+
+/* ---------------- bar chart (SVG, stacked, hover tooltip) ---------------- */
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+}
+function topRounded(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function barChart(el, rows, series, o) {
+  o = Object.assign({ height: 220, every: 0 }, o);
+  el._args = [rows, series, o];
+  const W = Math.max(280, el.clientWidth || 600), H = o.height;
+  const L = 36, R = 6, T = 8, B = 22, pw = W - L - R, ph = H - T - B;
+  const totals = rows.map((r) => series.reduce((a, s) => a + (s.get(r) || 0), 0));
+  const peak = Math.max(...totals, 0) || 1;
+  const max = o.steps ? (o.steps.find((st) => st * 4 >= peak) || niceMax(peak / 4)) * 4 : niceMax(peak);
+  const step = pw / rows.length, bw = Math.max(2, Math.min(28, step * 0.62));
+  const every = o.every || Math.max(1, Math.ceil(rows.length / Math.max(2, Math.floor(pw / 64))));
+  const xl = o.xLabel || ((r) => dayLabel(r.day));
+  let g = '';
+  for (let i = 0; i <= 4; i++) {
+    const v = (max / 4) * i, y = T + ph - (v / max) * ph;
+    g += `<line class="${i ? 'gl' : 'ax'}" x1="${L}" x2="${W - R}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y + 3.5}" text-anchor="end">${i ? o.axis(v) : '0'}</text>`;
+  }
+  rows.forEach((r, i) => {
+    const cx = L + step * i + step / 2, x = cx - bw / 2;
+    let base = T + ph;
+    const segs = series.map((s) => ({ s, v: s.get(r) || 0 })).filter((z) => z.v > 0);
+    segs.forEach((z, j) => {
+      const h = (z.v / max) * ph;
+      const gap = j < segs.length - 1 && h > 3 ? 2 : 0; // 2px surface gap between stacked segments
+      const top = base - h;
+      g += j === segs.length - 1
+        ? `<path d="${topRounded(x, top, bw, h, 4)}" fill="${z.s.color}"/>`
+        : `<rect x="${x}" y="${top + gap}" width="${bw}" height="${Math.max(0, h - gap)}" fill="${z.s.color}"/>`;
+      base = top;
+    });
+    if (i % every === 0) g += `<text x="${cx}" y="${H - 6}" text-anchor="middle">${esc(xl(r))}</text>`;
+    g += `<rect class="hit" data-i="${i}" x="${L + step * i}" y="${T}" width="${step}" height="${ph}"/>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(series.map((s) => s.label).join(', '))}">${g}</svg>`;
+  const tip = document.createElement('div'); tip.className = 'tip hidden'; el.appendChild(tip);
+  const show = (rect) => {
+    el.querySelectorAll('.hit.on').forEach((h) => h.classList.remove('on'));
+    rect.classList.add('on');
+    const i = +rect.dataset.i, r = rows[i];
+    const lines = series.map((s) => `<div><span><i style="background:${s.color}"></i>${esc(s.label)}</span><span class="num">${o.fmt(s.get(r) || 0)}</span></div>`);
+    if (o.total && series.length > 1) lines.push(`<div><span>${o.total}</span><span class="num">${o.fmt(totals[i])}</span></div>`);
+    (o.extra ? o.extra(r) : []).forEach(([k, v]) => lines.push(`<div><span class="mut">${esc(k)}</span><span class="num">${v}</span></div>`));
+    tip.innerHTML = `<b>${esc(o.tipTitle ? o.tipTitle(r) : dayLabel(r.day, true))}</b>${lines.join('')}`;
+    const scale = el.clientWidth / W;
+    const cx = (L + step * i + step / 2) * scale;
+    tip.style.left = Math.min(el.clientWidth - 80, Math.max(80, cx)) + 'px';
+    tip.style.top = (T + ph - (totals[i] / max) * ph) * scale + 'px';
+    tip.classList.remove('hidden');
+  };
+  el.querySelectorAll('.hit').forEach((h) => {
+    h.addEventListener('mouseenter', () => show(h));
+    h.addEventListener('click', () => show(h));
+  });
+  el.onmouseleave = () => { tip.classList.add('hidden'); el.querySelectorAll('.hit.on').forEach((h) => h.classList.remove('on')); };
+}
+let rz;
+window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => document.querySelectorAll('.chart').forEach((c) => c._args && barChart(c, ...c._args)), 150); });
+
+/* ---------------- controls ---------------- */
+$('range').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  days = +b.dataset.d;
+  $('range').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  load();
+});
+$('refresh').addEventListener('click', () => load());
+sb.auth.onAuthStateChange((event) => { if (event === 'SIGNED_OUT') setTimeout(boot, 0); });
+boot();
+</script>
+</body>
+</html>
