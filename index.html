@@ -9,7 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=Kalam:wght@700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sdk/floats-sdk.js"></script>
 <style>
+.fine-print{margin:12px 2px 0;font-size:11.5px;line-height:1.45;color:var(--mut);text-align:center}
 :root{--bg:#07060a;--p1:#0e0c14;--p2:#15121e;--p3:#1d182b;--line:#262033;--line2:#3a2f50;--txt:#ece8f6;--mut:#8d84a3;--pur:#8a3ffc;--pur2:#a66bff;--rgb:138,63,252;--ok:#5be3a3;--err:#ff5d7a;--warn:#ffc75d;--rail:236px;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-accent=cyan]{--pur:#0fa3c4;--pur2:#4dd8f0;--rgb:15,163,196}
 :root[data-accent=rose]{--pur:#e0457a;--pur2:#ff7fa8;--rgb:224,69,122}
@@ -430,6 +432,7 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
         <div class="f"><label>Password</label><input id="signup-password" type="password" required minlength="8" placeholder="Min. 8 characters" autocomplete="new-password"></div>
         <p id="signup-error" class="err hidden"></p>
         <button id="signup-btn" class="btn block" type="submit">Claim Floats ID</button>
+        <p class="fine-print">Floats keeps a record of when you sign in, which games you play and for how long, to make the games better. It is never sold or shared.</p>
       </form>
 
       <form id="verify-signup-form" onsubmit="handleVerifySignup(event)" class="hidden">
@@ -873,6 +876,10 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
 const SUPABASE_URL = 'https://qcmevhlnsmjvtvnnzcxc.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_QCBr5IhW8bhaeIp4KG0Vkw_9VswUn7r';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+// Share the client with the Floats SDK, which counts launcher visits (guests too).
+window.__floatsSupabase = sb;
+window.Floats?.track?.start('launcher');
+let isAdmin = false;          // owner-only analytics link
 
 let currentTag = randTag();
 let activeSession = null;
@@ -928,7 +935,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         renderProfileView();
       } else {
         activeProfile = null;
-        activeSaveRow = null; hypertonLives = []; repSaveRow = null; achRows = [];
+        activeSaveRow = null; hypertonLives = []; repSaveRow = null; achRows = []; isAdmin = false;
         renderAuthView();
       }
     }, 0);
@@ -965,6 +972,7 @@ async function loadUserWorkspace(user) {
     prof.avatar_url = PRESETS[0];
   }
   activeProfile = prof;
+  sb.rpc('is_floats_admin').then(({ data }) => { isAdmin = data === true; }, () => { isAdmin = false; });
 
   await loadCloud(user);
 }
@@ -1403,6 +1411,7 @@ let paneReady = false;
 let libFilter = 'all';
 
 const ICONS = {
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   grid:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
@@ -1734,7 +1743,7 @@ function toggleUserMenu(e){
   const r=$('me-btn').getBoundingClientRect();
   const m=document.createElement('div');m.className='menu';m.id='user-menu';m.setAttribute('role','menu');
   m.style.left=r.left+'px';m.style.bottom=(window.innerHeight-r.top+8)+'px';m.style.position='fixed';m.style.width=r.width+'px';
-  m.innerHTML=`<button onclick="showPane('profile')">${ic('user')}View profile</button><button onclick="showPane('settings')">${ic('sliders')}Settings</button><button onclick="copyFloatsId()">${ic('copy')}Copy Floats ID</button><hr><button class="danger" onclick="signOut()">${ic('logout')}Sign out</button>`;
+  m.innerHTML=`<button onclick="showPane('profile')">${ic('user')}View profile</button><button onclick="showPane('settings')">${ic('sliders')}Settings</button><button onclick="copyFloatsId()">${ic('copy')}Copy Floats ID</button>${isAdmin?`<button onclick="location.href='admin/'">${ic('chart')}Analytics</button>`:''}<hr><button class="danger" onclick="signOut()">${ic('logout')}Sign out</button>`;
   document.body.appendChild(m);
 }
 function closeUserMenu(){$('user-menu')?.remove();}
@@ -1757,6 +1766,7 @@ function commands(){
     {l:'Edit profile',k:'Page',ic:'sliders',r:()=>{showPane('settings');setTimeout(()=>$('edit-display-name').focus(),50);}},
     {l:'Security & password',k:'Page',ic:'shield',r:()=>showPane('account')},
     {l:'Copy Floats ID',k:'Action',ic:'copy',r:copyFloatsId},
+    ...(isAdmin?[{l:'Open analytics',k:'Admin',ic:'chart',r:()=>{location.href='admin/';}}]:[]),
     ...Object.keys(ACCENTS).map(a=>({l:`Accent: ${a}`,k:'Theme',ic:'palette',r:()=>setPref('accent',a)})),
     {l:prefs.motion?'Turn animations off':'Turn animations on',k:'Theme',ic:'sliders',r:()=>togglePref('motion')},
     {l:'Sign out',k:'Account',ic:'logout',r:signOut}

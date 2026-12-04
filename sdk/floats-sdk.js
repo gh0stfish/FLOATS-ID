@@ -16,6 +16,8 @@
  *   Floats.cloud.load() / Floats.cloud.save(data, meta)   one cloud save per game
  *   Floats.client()               Promise of the shared Supabase client
  *   Floats.toast(text)
+ *   Floats.track.start(game)      count this visit and its play time (init does it for you;
+ *                                 pass track:false to init to turn it off)
  *
  * The UI lives in a Shadow DOM so it never inherits or leaks a game's styles.
  * Every Floats site is served from the same origin, so the Supabase session in
@@ -75,7 +77,7 @@
   /* ------------------------------------------------------------------ */
   /* State                                                               */
   /* ------------------------------------------------------------------ */
-  const cfg = { game: '', title: 'this game', catalog: [], corner: 'bottom-right', prompt: true, launcherUrl: LAUNCHER_URL };
+  const cfg = { game: '', title: 'this game', catalog: [], corner: 'bottom-right', prompt: true, track: true, launcherUrl: LAUNCHER_URL };
   const listeners = new Set();
   let user = null, profile = null, inited = false, readyResolve;
   const ready = new Promise((r) => { readyResolve = r; });
@@ -95,6 +97,7 @@
 
   async function setUser(next) {
     const changed = (next && next.id) !== (user && user.id);
+    if (changed && user) Tracker.switchUser();
     user = next || null;
     if (!user) { profile = null; if (changed) emit(); return; }
     if (changed || !profile) {
@@ -115,6 +118,116 @@
     return user ? (user.email || 'Player').split('@')[0] : 'Guest';
   }
   function handle() { return profile ? '@' + profile.username + '#' + profile.tag : (user && user.email) || ''; }
+
+  /* ------------------------------------------------------------------ */
+  /* Play-time tracking: one session per visit, guests included.         */
+  /* Counts only time the page is on screen and someone is using it.     */
+  /* ------------------------------------------------------------------ */
+  const Tracker = {
+    game: '', id: null, active: 0, sent: 0, tok: null, opening: null,
+    lastInput: 0, lastTick: 0, hiddenAt: 0,
+    IDLE_MS: 3 * 60 * 1000,        // no input for this long: stop counting
+    BREAK_MS: 30 * 60 * 1000,      // away this long: the next visit is a new session
+    visitor() {
+      let v = store.get('floats.visitor', null);
+      if (typeof v !== 'string' || !/^[A-Za-z0-9_-]{8,64}$/.test(v)) {
+        try { v = 'v' + Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(''); }
+        catch (e) { v = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); }
+        store.set('floats.visitor', v);
+      }
+      return v;
+    },
+    info() {
+      const ua = navigator.userAgent || '';
+      const touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+      const device = /iPad|Tablet/i.test(ua) || touchMac || (/Android/.test(ua) && !/Mobile/.test(ua)) ? 'tablet'
+        : /Mobi|iPhone|iPod|Android/i.test(ua) ? 'phone' : 'desktop';
+      const browser = navigator.brave ? 'Brave' : /SamsungBrowser/.test(ua) ? 'Samsung Internet' : /Edg[A-Z]*\//.test(ua) ? 'Edge'
+        : /OPR\/|Opera/.test(ua) ? 'Opera' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /CriOS|Chrome\//.test(ua) ? 'Chrome'
+        : /Safari/.test(ua) ? 'Safari' : 'Other';
+      const os = /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) || touchMac ? 'iOS' : /Windows/.test(ua) ? 'Windows'
+        : /CrOS/.test(ua) ? 'ChromeOS' : /Mac OS X/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+      let timezone = '', referrer = '';
+      try { timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { /* ignore */ }
+      try {
+        if (document.referrer) {
+          const r = new URL(document.referrer);
+          referrer = r.host === location.host ? 'floats:' + (r.pathname.split('/')[1] || '') : r.host.replace(/^www\./, '');
+        }
+      } catch (e) { /* ignore */ }
+      return { device, browser, os, timezone, language: navigator.language || '', referrer, page: location.pathname };
+    },
+    async refreshToken() {
+      try {
+        const sb = window.__floatsSupabase;
+        if (!sb) return this.tok;
+        const { data } = await sb.auth.getSession();
+        this.tok = data && data.session ? data.session.access_token : null;
+      } catch (e) { /* keep the last one */ }
+      return this.tok;
+    },
+    send(name, body, keepalive) {
+      const headers = { 'Content-Type': 'application/json', apikey: SUPABASE_KEY };
+      if (this.tok) headers.Authorization = 'Bearer ' + this.tok;
+      return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers, body: JSON.stringify(body), keepalive: !!keepalive })
+        .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    },
+    start(game) {
+      if (this.game || !game || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
+      this.game = String(game).toLowerCase();
+      this.lastInput = this.lastTick = Date.now();
+      const poke = () => {
+        this.lastInput = Date.now();
+        if (!this.id && !this.opening && document.visibilityState === 'visible') this.open();
+      };
+      ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach((ev) =>
+        window.addEventListener(ev, poke, { passive: true, capture: true }));
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') { this.tick(); this.hiddenAt = Date.now(); this.flush(); return; }
+        const away = this.hiddenAt ? Date.now() - this.hiddenAt : 0;
+        this.lastTick = this.lastInput = Date.now();
+        if (away > this.BREAK_MS) this.id = null;
+        if (!this.id) this.open();
+      });
+      window.addEventListener('pagehide', () => { this.tick(); this.flush(); });
+      setInterval(() => this.tick(), 15000);
+      this.open();
+    },
+    async open() {
+      if (this.opening) return this.opening;
+      this.opening = (async () => {
+        if (inited) await Promise.race([ready, new Promise((r) => setTimeout(r, 4000))]);
+        await this.refreshToken();
+        const id = await this.send('track_session_start', { p_game: this.game, p_visitor: this.visitor(), p_info: this.info() });
+        this.id = typeof id === 'string' ? id : null;
+        this.active = 0; this.sent = 0; this.lastTick = Date.now();
+      })().finally(() => { this.opening = null; });
+      return this.opening;
+    },
+    tick() {
+      const now = Date.now();
+      const dt = Math.min(now - this.lastTick, 30000);
+      this.lastTick = now;
+      if (document.visibilityState === 'visible' && now - this.lastInput < this.IDLE_MS) this.active += dt / 1000;
+      if (!this.id) return;
+      if (now - this.lastInput > this.BREAK_MS) { this.flush(); this.id = null; return; }
+      if (Math.floor(this.active) - this.sent >= 45) { this.refreshToken().then(() => this.flush()); }
+    },
+    flush() {
+      if (!this.id) return;
+      const id = this.id, secs = Math.floor(this.active);
+      this.sent = secs;
+      this.send('track_session_ping', { p_id: id, p_visitor: this.visitor(), p_active: secs }, true).then((ok) => {
+        if (ok === false && this.id === id) this.id = null; // expired: the next activity opens a new one
+      });
+    },
+    /** Someone else signed in (or signed out) on this page: close this session, start theirs. */
+    switchUser() {
+      if (!this.game) return;
+      this.tick(); this.flush(); this.id = null;
+      this.refreshToken().then(() => this.open());
+    }
+  };
 
   /* ------------------------------------------------------------------ */
   /* Achievements                                                        */
@@ -689,6 +802,7 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
       UI.refresh();
       if (inited) return;
       inited = true;
+      if (cfg.track && cfg.game) Tracker.start(cfg.game);
       client().then(async (sb) => {
         sb.auth.onAuthStateChange((_event, session) => {
           // Never await Supabase calls inside this callback (it can deadlock the client).
@@ -706,7 +820,7 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
   }
 
   window.Floats = {
-    version: '1.0.0',
+    version: '1.1.0',
     LAUNCHER_URL,
     init,
     ready,
@@ -733,6 +847,7 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
       list: () => Achievements.list(),
       sync: () => Achievements.push()
     },
-    cloud: Cloud
+    cloud: Cloud,
+    track: { start: (game) => Tracker.start(game) }
   };
 })();
