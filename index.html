@@ -1350,8 +1350,11 @@ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;',
 // ---------------------------------------------------------------------------
 // Where the Play / Launch button sends the player. Leave empty to keep the
 // launch overlay as a preview only.
-const HYPERTON_URL = 'https://gh0stfish.github.io/Hyperton/';
-const REPERCUSSION_URL = 'https://gh0stfish.github.io/Repercussions/';
+// The games live next to the launcher on the same origin (gh0stfish.github.io
+// today, or a custom domain later), which is what lets them share one sign-in.
+const SITE_ORIGIN = /^https?:$/.test(location.protocol) ? location.origin : 'https://gh0stfish.github.io';
+const HYPERTON_URL = SITE_ORIGIN + '/Hyperton/';
+const REPERCUSSION_URL = SITE_ORIGIN + '/Repercussions/';
 
 const PANES = ['home','library','game','profile','settings','account'];
 const PANE_TITLES = {home:'Home',library:'Library',game:'Hyperton',profile:'Profile',settings:'Settings',account:'Security'};

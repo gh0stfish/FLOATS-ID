@@ -36,3 +36,35 @@ Add a row to `achievement_defs` (new migration) and the same id, title and targe
 "Continue with Google" returns to the page it was started from. Add the game URLs
 (`https://gh0stfish.github.io/Hyperton/**`, `https://gh0stfish.github.io/Repercussions/**`) to
 Supabase → Authentication → URL Configuration → Redirect URLs, or Google sign-ins from a game land on the Site URL.
+
+## One domain for everything
+
+The launcher and both games build their links from the address they are served from, so they work unchanged on
+`gh0stfish.github.io` or on a custom domain. One domain covers all three, as long as it is the custom domain of
+the **user site** (the repository named `gh0stfish.github.io`). GitHub Pages then serves every project site under it:
+
+| page | address |
+| --- | --- |
+| launcher | `https://YOURDOMAIN/FLOATS-ID/` (the bare domain forwards here) |
+| Hyperton | `https://YOURDOMAIN/Hyperton/` |
+| Repercussion | `https://YOURDOMAIN/Repercussions/` |
+
+Do not set the domain on `FLOATS-ID` itself: a project site with its own domain does not take the other games with
+it, and the games would land on a different origin with a separate sign-in.
+
+1. Buy the domain.
+2. Create a **public** repository named `gh0stfish.github.io` and copy `custom-domain/index.html` into it as
+   `index.html` (it forwards the bare domain to the launcher). Turn on Pages for it (Settings → Pages → deploy
+   from the `main` branch).
+3. In that repository, Settings → Pages → Custom domain: enter the domain and save. This writes a `CNAME` file.
+4. At the registrar, point the domain at GitHub Pages: `A` records for the apex to `185.199.108.153`,
+   `185.199.109.153`, `185.199.110.153`, `185.199.111.153` (and `AAAA` to `2606:50c0:8000::153` to `…8003::153`),
+   plus `CNAME www → gh0stfish.github.io`. Verify the domain under GitHub → Settings → Pages so nobody else can
+   claim it.
+5. Once the certificate is issued, tick **Enforce HTTPS**.
+6. Supabase → Authentication → URL Configuration: set the Site URL to `https://YOURDOMAIN/FLOATS-ID/` and add
+   `https://YOURDOMAIN/**` to Redirect URLs (keep the `gh0stfish.github.io` entries while old links are around).
+   In Google Cloud, the OAuth client's redirect URI stays the Supabase callback, so it needs no change.
+
+Old `gh0stfish.github.io/...` links redirect to the custom domain automatically. Players are signed out once
+when moving to the new domain (browsers keep sign-ins per domain); cloud saves are unaffected.
