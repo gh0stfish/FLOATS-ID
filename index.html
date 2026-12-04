@@ -481,7 +481,7 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
         <button class="sm" type="button" onclick="existsToRecovery()" style="margin-top:16px;color:var(--pur2)">Forgot password?</button>
       </div>
 
-      <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line)">
+      <div id="google-box" class="hidden" style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line)">
         <button class="btn alt block" type="button" onclick="signInWithGoogle()">Continue with Google</button>
       </div>
     </div>
@@ -880,6 +880,12 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 window.__floatsSupabase = sb;
 window.Floats?.track?.start('launcher');
 let isAdmin = false;          // owner-only analytics link
+// Which sign-in methods are switched on in Supabase. Google only shows when it really works:
+// a disabled provider sends the browser to a raw error page.
+const authSettings = fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } })
+  .then(r => r.ok ? r.json() : null).catch(() => null);
+const googleEnabled = () => authSettings.then(st => !!st?.external?.google);
+googleEnabled().then(on => { const g = document.getElementById('google-box'); if (g) g.classList.toggle('hidden', !on); });
 
 let currentTag = randTag();
 let activeSession = null;
@@ -1031,7 +1037,7 @@ async function handleSignUp(e){
     full_name:displayName,display_name:displayName,username,tag:currentTag,avatar_url:PRESETS[0]
   }}});
   btn.disabled=false;
-  if(error){er.textContent=error.message;er.classList.remove('hidden');return;}
+  if(error){er.textContent=friendlyAuthError(error);er.classList.remove('hidden');return;}
   // Supabase hides existing accounts by returning a user with no identities
   // (and sends no email). Catch that and point the player to sign in.
   if(data?.user && Array.isArray(data.user.identities) && data.user.identities.length===0){
@@ -1055,6 +1061,16 @@ async function handleSignUp(e){
   $('auth-subtitle').textContent='One quick check, then your Floats ID is ready.';
   $('signup-otp').focus();
   showToast('Verification code sent. Check your inbox.','success');
+}
+
+/** Turn Supabase's email errors into something a player can act on. */
+function friendlyAuthError(error){
+  const m=String(error?.message||'');
+  if(/sending .*email|confirmation email|recovery email|smtp/i.test(m)||error?.status===500)
+    return "We couldn't send the email right now. Please try again in a few minutes. If it keeps happening, tell the Floats team.";
+  if(/rate limit|too many|security purposes/i.test(m)) return 'Too many tries. Wait a minute, then try again.';
+  if(/invalid.*email|email.*invalid/i.test(m)) return 'That email address doesn\'t look right.';
+  return m||'Something went wrong. Please try again.';
 }
 
 async function handleVerifySignup(e){
@@ -1127,6 +1143,7 @@ async function handleSignIn(e){
 }
 
 async function signInWithGoogle() {
+  if (!(await googleEnabled())) { showToast('Google sign-in is not available yet. Use your email instead.', 'error'); return; }
   const { error } = await sb.auth.signInWithOAuth({
     provider: 'google',
     options: {
@@ -1145,7 +1162,7 @@ async function handlePasswordReset(ev) {
   er.classList.add('hidden');btn.disabled=true;
   const {error}=await sb.auth.resetPasswordForEmail(email);
   btn.disabled=false;
-  if(error){er.textContent=error.message;er.classList.remove('hidden');return;}
+  if(error){er.textContent=friendlyAuthError(error);er.classList.remove('hidden');return;}
   $('recovery-email-label').textContent=email;
   $('recovery-verify-form').dataset.email=email;
   $('recovery-form').classList.add('hidden');$('recovery-verify-form').classList.remove('hidden');
