@@ -244,6 +244,25 @@ kbd{font:600 10px ui-monospace,monospace;color:var(--mut);border:1px solid var(-
 .a.lock b{color:var(--mut)}
 .prog{height:6px;background:var(--p3);margin:10px 0 4px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pur),var(--pur2));transition:width .6s}
 
+/* Achievements list + Up next */
+.alist{display:grid;gap:10px}
+.arow{display:flex;gap:14px;align-items:center;padding:12px 14px;background:var(--p2);border:1px solid var(--line)}
+.arow.got{border-color:rgba(var(--rgb),.55);background:linear-gradient(90deg,rgba(var(--rgb),.16),var(--p2) 70%)}
+.arow .ai{width:42px;height:42px;flex:none;display:grid;place-items:center;background:#0a0810;border:1px solid var(--line);color:#4a3f63}
+.arow.got .ai{background:linear-gradient(160deg,rgba(var(--rgb),.55),#120a24);border-color:var(--pur);color:#fff}
+.arow .ai .ic{width:20px;height:20px}
+.arow .at{flex:1;min-width:0}
+.arow .at b{display:block;font-size:14px;font-weight:600}
+.arow .at span{display:block;font-size:13px;color:var(--mut);line-height:1.4}
+.arow .at em{display:block;font-style:normal;font-size:12px;color:var(--pur2);margin-top:3px}
+.arow .at .prog{margin:8px 0 0;height:5px}
+.arow .ar{flex:none;text-align:right;font:600 12px ui-monospace,Menlo,monospace;color:var(--mut)}
+.arow .ar small{display:block;font:600 10px 'Barlow';letter-spacing:.14em;text-transform:uppercase;color:var(--pur2)}
+.arow .at b .gt{display:inline-block;width:auto;line-height:1.4;font:600 10px 'Barlow';letter-spacing:.16em;text-transform:uppercase;color:var(--pur2);border:1px solid var(--line2);padding:1px 6px;margin-left:8px;vertical-align:2px}
+.next-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:760px){.next-grid{grid-template-columns:1fr}}
+.arow .btn.sm{height:32px;padding:0 12px;font-size:12px;color:#fff}
+
 /* Profile */
 .banner{height:190px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 20%,rgba(var(--rgb),.5),transparent 60%),linear-gradient(120deg,#1a0f33,#0a0712)}
 .banner::after{content:"";position:absolute;left:0;right:0;top:68%;bottom:0;border-top:1px solid var(--pur2);background:linear-gradient(rgba(var(--rgb),.2),transparent)}
@@ -365,7 +384,7 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
         <button id="tab-signup" onclick="switchAuthTab('signup')">Create ID</button>
       </div>
       <h1 id="auth-title">Welcome back</h1>
-      <p id="auth-subtitle" class="sub">Sign in to sync your Hyperton saves across every device.</p>
+      <p id="auth-subtitle" class="sub">Sign in to sync your game saves and achievements across every device.</p>
 
       <form id="signin-form" onsubmit="handleSignIn(event)">
         <div class="f"><label>Email</label><input id="signin-email" type="email" required placeholder="player@floats.gg" autocomplete="email"></div>
@@ -494,10 +513,16 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
         </div>
 
         <div class="stats">
-          <div class="stat"><span class="ic" data-ic="cloud"></span><b id="stat-cloud-state">READY</b><span>Hyperton Save</span></div>
-          <div class="stat"><span class="ic" data-ic="bolt"></span><b id="stat-level">1</b><span>Run Level</span></div>
-          <div class="stat"><span class="ic" data-ic="clock"></span><b id="stat-playtime">0<i>m</i></b><span>Logged Time</span></div>
-          <div class="stat"><span class="ic" data-ic="trophy"></span><b id="stat-ms">0<i>/8</i></b><span>Milestones</span></div>
+          <div class="stat"><span class="ic" data-ic="cloud"></span><b id="stat-cloud-state">0<i>/2</i></b><span>Games in the cloud</span></div>
+          <div class="stat"><span class="ic" data-ic="bolt"></span><b id="stat-level">1</b><span>Hyperton level</span></div>
+          <div class="stat"><span class="ic" data-ic="sword"></span><b id="stat-playtime">0<i>/20</i></b><span>Champions</span></div>
+          <div class="stat"><span class="ic" data-ic="trophy"></span><b id="stat-ms">0<i>/0</i></b><span>Achievements</span></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:18px">
+          <div class="ph"><h3>Up next</h3><button class="link" onclick="showPane('profile')">All achievements</button></div>
+          <p class="sm" style="margin:-4px 0 14px">The achievements you are closest to, and how to get them.</p>
+          <div class="next-grid" id="up-next"></div>
         </div>
 
         <div class="cols">
@@ -541,21 +566,22 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
         <div class="subtabs" id="gd-tabs">
           <button class="on" data-t="overview" onclick="setGameTab('overview')">Overview</button>
           <button data-t="save" onclick="setGameTab('save')">Cloud save</button>
-          <button data-t="milestones" onclick="setGameTab('milestones')">Milestones</button>
+          <button data-t="milestones" onclick="setGameTab('milestones')">Achievements</button>
         </div>
         <div id="gt-overview" class="cols">
           <div class="panel">
             <h3>About</h3>
-            <p class="sm" style="font-size:15px;margin:10px 0 18px;line-height:1.6">Hyperton Browser Edition. Sign in with your Floats ID inside the game and your run is written to the cloud, so you can pick up on any browser or device exactly where you stopped.</p>
+            <p class="sm" style="font-size:15px;margin:10px 0 18px;line-height:1.6">A comic-book superhero city life simulator. You're signed in to the game with this Floats ID automatically, so every life you play is saved to the cloud and you can pick it up on any browser or device.</p>
             <div class="grid2">
-              <div><div class="lbl">Checkpoint</div><div class="cond" style="font-size:26px" id="mini-stage">None</div></div>
-              <div><div class="lbl">Score / progress</div><div class="cond" style="font-size:26px" id="mini-score">0</div></div>
+              <div><div class="lbl">Latest life</div><div class="cond" style="font-size:26px" id="mini-stage">None</div></div>
+              <div><div class="lbl">Day · money</div><div class="cond" style="font-size:26px" id="mini-score">0</div></div>
             </div>
           </div>
           <div class="panel">
             <h3>Info</h3>
             <div class="row"><span>Platform</span><span>Browser</span></div>
             <div class="row"><span>Cloud save</span><span id="save-badge">Awaiting first save</span></div>
+            <div class="row"><span>Lives in the cloud</span><span id="gd-lives">0</span></div>
             <div class="row"><span>Last sync</span><span id="stat-updated">--</span></div>
             <div class="row"><span>Account</span><span id="gd-account" class="mono" style="color:var(--pur2)"></span></div>
           </div>
@@ -573,10 +599,10 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
         </div>
         <div id="gt-milestones" class="hidden">
           <div class="panel">
-            <div class="ph"><h3>Milestones</h3><span class="sm" id="ms-count2"></span></div>
+            <div class="ph"><h3>Achievements</h3><span class="sm" id="ms-count2"></span></div>
             <div class="prog"><i id="ms-bar2" style="width:0"></i></div>
-            <p class="sm" style="margin-bottom:18px">Unlocked automatically from your Hyperton cloud save.</p>
-            <div class="ach" id="ach-full"></div>
+            <p class="sm" style="margin-bottom:18px">Earned in the game while you're signed in. Locked ones tell you what to do next.</p>
+            <div class="alist" id="ach-full"></div>
           </div>
         </div>
        </div>
@@ -590,6 +616,7 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
         <div class="subtabs" id="rd-tabs">
           <button class="on" data-t="overview" onclick="setRepTab('overview')">Overview</button>
           <button data-t="progress" onclick="setRepTab('progress')">Progress</button>
+          <button data-t="achievements" onclick="setRepTab('achievements')">Achievements</button>
           <button data-t="controls" onclick="setRepTab('controls')">Controls</button>
         </div>
         <div id="rt-overview" class="cols">
@@ -609,13 +636,21 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
             <div class="row"><span>Platform</span><span>Browser · mobile-first</span></div>
             <div class="row"><span>Orientation</span><span>Landscape</span></div>
             <div class="row"><span>Roster</span><span>2 starters · 20 champions · 1 boss</span></div>
-            <div class="row"><span>Saves</span><span>In the game's browser storage</span></div>
+            <div class="row"><span>Saves</span><span>Floats ID cloud save</span></div>
           </div>
         </div>
         <div id="rt-progress" class="hidden">
           <div class="panel">
-            <div class="ph"><h3>Progress on this device</h3><span class="badge mut" id="rp-badge">No save found</span></div>
+            <div class="ph"><h3>Progress</h3><span class="badge mut" id="rp-badge">No save found</span></div>
             <div id="rp-body"></div>
+          </div>
+        </div>
+        <div id="rt-achievements" class="hidden">
+          <div class="panel">
+            <div class="ph"><h3>Achievements</h3><span class="sm" id="rp-ach-count"></span></div>
+            <div class="prog"><i id="rp-ach-bar" style="width:0"></i></div>
+            <p class="sm" style="margin-bottom:18px">Earned in the game while you're signed in. Locked ones tell you what to do next.</p>
+            <div class="alist" id="rp-ach"></div>
           </div>
         </div>
         <div id="rt-controls" class="hidden cols" style="grid-template-columns:1fr 1fr">
@@ -653,7 +688,7 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
             <div class="who">
               <h2><span id="header-display-name">Player</span><span class="sid mono" id="header-system-id">FLT-00000</span></h2>
               <div class="meta"><span id="header-username-tag" class="mono" style="color:var(--pur2)"></span><span id="header-bio"></span></div>
-              <div class="counts"><span><b id="count-games">2</b>Games</span><span><b id="count-ms">0</b>Milestones</span><span><b id="count-since">--</b>Member since</span></div>
+              <div class="counts"><span><b id="count-games">2</b>Games</span><span><b id="count-ms">0</b>Achievements</span><span><b id="count-since">--</b>Member since</span></div>
             </div>
             <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn alt" onclick="copyFloatsId()"><span class="ic" data-ic="copy"></span>Copy ID</button><button class="btn" onclick="showPane('settings')">Edit profile</button></div>
           </div>
@@ -662,7 +697,7 @@ pre.raw{max-height:280px;overflow:auto;background:#0a0810;border:1px solid var(-
         <div class="cols">
           <div>
             <div class="panel">
-              <div class="ph"><h3>Milestones</h3><span class="sm" id="ms-count"></span></div>
+              <div class="ph"><h3>Achievements</h3><span class="sm" id="ms-count"></span></div>
               <div class="prog"><i id="ms-bar" style="width:0"></i></div>
               <div class="ach" id="ach" style="margin-top:16px"></div>
             </div>
@@ -802,7 +837,11 @@ const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let currentTag = randTag();
 let activeSession = null;
 let activeProfile = null;
-let activeSaveRow = null;
+let activeSaveRow = null;     // latest Hyperton life (hyperton_saves)
+let hypertonLives = [];       // every Hyperton life on this Floats ID
+let repSaveRow = null;        // Repercussion cloud save (game_saves)
+let achDefs = [];             // achievement catalog for every game (achievement_defs)
+let achRows = [];             // this player's progress and unlocks (player_achievements)
 let recoveryInProgress = false;
 const AUTH_SCREENS = ['signin-form','signup-form','verify-signup-form','recovery-form','recovery-verify-form','new-password-form','exists-box'];
 function showAuthScreen(id, title, subtitle){
@@ -849,7 +888,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         renderProfileView();
       } else {
         activeProfile = null;
-        activeSaveRow = null;
+        activeSaveRow = null; hypertonLives = []; repSaveRow = null; achRows = [];
         renderAuthView();
       }
     }, 0);
@@ -887,8 +926,25 @@ async function loadUserWorkspace(user) {
   }
   activeProfile = prof;
 
-  const { data: saveRow } = await sb.from('hyperton_saves').select('*').eq('user_id', user.id).maybeSingle();
-  activeSaveRow = saveRow || null;
+  await loadCloud(user);
+}
+
+/** Game saves and achievements for every Floats game, fetched together. */
+async function loadCloud(user) {
+  const [lives, rep, defs, mine] = await Promise.all([
+    sb.from('hyperton_saves').select('id,meta,save_data,updated_at').eq('user_id', user.id).order('updated_at', { ascending: false }),
+    sb.from('game_saves').select('save_data,meta,updated_at').eq('user_id', user.id).eq('game', 'repercussion').maybeSingle(),
+    sb.from('achievement_defs').select('*').order('sort'),
+    sb.from('player_achievements').select('game,achievement_id,progress,unlocked_at').eq('user_id', user.id)
+  ]);
+  const err = [lives, rep, defs, mine].find(r => r.error);
+  if (err) console.warn('Floats cloud:', err.error.message);
+  hypertonLives = lives.data || [];
+  activeSaveRow = hypertonLives[0] || null;
+  repSaveRow = rep.data || null;
+  achDefs = defs.data || [];
+  achRows = mine.data || [];
+  return !err;
 }
 
 function switchAuthTab(m){
@@ -898,7 +954,7 @@ function switchAuthTab(m){
   ['verify-signup-form','recovery-form','recovery-verify-form','new-password-form','exists-box'].forEach(id=>$(id).classList.add('hidden'));
   $('signin-error').classList.add('hidden');$('signup-error').classList.add('hidden');
   $('auth-title').textContent=si?'Welcome back':'Claim your ID';
-  $('auth-subtitle').textContent=si?'Sign in to sync your Hyperton saves across every device.':'One identity for Hyperton and every Floats game to come.';
+  $('auth-subtitle').textContent=si?'Sign in to sync your game saves and achievements across every device.':'One identity for Hyperton and every Floats game to come.';
 }
 function syncUsernameSuggestion(v){
   const u=$('signup-username');
@@ -1094,7 +1150,7 @@ async function handleSetNewPassword(ev){
 function returnToSignin(){
   $('recovery-form').classList.add('hidden');$('signin-form').classList.remove('hidden');
   $('auth-title').textContent='Welcome back';
-  $('auth-subtitle').textContent='Sign in to sync your Hyperton saves across every device.';
+  $('auth-subtitle').textContent='Sign in to sync your game saves and achievements across every device.';
 }
 function returnToRecovery(){
   showAuthScreen('recovery-form','Reset your password','We will email you a recovery code.');
@@ -1109,7 +1165,7 @@ async function signOut(){
   await sb.auth.signOut();
   activeSession = null;
   activeProfile = null;
-  activeSaveRow = null;
+  activeSaveRow = null; hypertonLives = []; repSaveRow = null; achRows = [];
   paneReady = false;
   showToast('Signed out');
   renderAuthView();
@@ -1174,44 +1230,48 @@ function renderProfileView(){
   setText('sec-last',u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString() : '—');
 
   // save-driven
-  const s = saveStats();
-  const time = fmtDuration(s.secs);
+  const s = saveStats(), rp = repProgress();
   const synced = activeSaveRow?.updated_at ? relTime(activeSaveRow.updated_at) : null;
+  const next = upNext(1)[0];
   setText('greet',`${greeting()}, ${p.display_name}`);
-  setText('greet-sub', s.has ? `Your Hyperton run was last synced ${synced}.` : 'Your launcher is ready. Start a Hyperton run to create your first cloud save.');
+  setText('greet-sub', next ? `Up next: ${next.title} in ${GAME_TITLES[next.game]}. ${next.description}` : s.has ? `${s.name} was last synced ${synced}.` : 'Your launcher is ready. Start a Hyperton life or a Repercussion campaign to fill your cloud.');
   setText('gd-play', s.has ? 'Continue' : 'Play');
-  setText('stat-cloud-state', s.has ? 'SYNCED' : 'EMPTY');
-  setText('stat-level', String(s.level));
-  $('stat-playtime').innerHTML = s.secs>=3600 ? `${Math.floor(s.secs/3600)}<i>h</i> ${Math.floor(s.secs%3600/60)}<i>m</i>` : `${Math.floor(s.secs/60)}<i>m</i>`;
+  const inCloud = (s.has ? 1 : 0) + (repSaveRow ? 1 : 0);
+  $('stat-cloud-state').innerHTML = `${inCloud}<i>/2</i>`;
+  setText('stat-level', s.has ? String(s.level) : '--');
+  $('stat-playtime').innerHTML = `${rp.champs}<i>/${rp.champTotal}</i>`;
   setText('stat-updated', activeSaveRow?.updated_at ? new Date(activeSaveRow.updated_at).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : '--');
   setText('save-badge', s.has ? 'Synced' : 'Awaiting first save');
+  setText('gd-lives', String(hypertonLives.length));
   setText('save-summary-line', s.has
-    ? `Updated ${new Date(activeSaveRow.updated_at).toLocaleString()}, ready to continue across devices.`
-    : 'Play Hyperton with this Floats ID to store your first cross-device save.');
-  setText('mini-stage', String(s.stage));
-  setText('mini-score', Number.isFinite(Number(s.score)) ? Number(s.score).toLocaleString() : String(s.score));
+    ? `${s.name} · updated ${new Date(activeSaveRow.updated_at).toLocaleString()}, ready to continue across devices.`
+    : 'Play Hyperton signed in with this Floats ID and your life is saved here.');
+  setText('mini-stage', s.has ? s.name : 'None');
+  setText('mini-score', s.has ? `Day ${s.day} · $${Number(s.money).toLocaleString()}` : '--');
   setText('gd-account', handle);
-  setText('rail-save-line', s.has ? `Level ${s.level} · synced ${synced}` : 'No cloud save yet');
+  setText('rail-save-line', s.has ? `${s.name} · day ${s.day} · synced ${synced}` : 'No cloud save yet');
 
   renderFeature();
   renderRecent();
   renderRepercussion();
   renderLibrary();
-  renderMilestones(s);
+  renderAchievements();
   renderSaveDetail(s);
   renderFeed();
 }
 
-async function refreshHypertonSave() {
+async function refreshHypertonSave(quiet) {
   if (!activeSession?.user) return;
   setText('top-sync-text','Syncing…');
-  const { data, error } = await sb.from('hyperton_saves').select('*').eq('user_id', activeSession.user.id).maybeSingle();
+  const ok = await loadCloud(activeSession.user);
   setText('top-sync-text','Cloud connected');
-  if (error) { showToast(error.message, 'error'); return; }
-  activeSaveRow = data || null;
   renderProfileView();
-  showToast(activeSaveRow ? 'Hyperton cloud save is up to date' : 'No Hyperton cloud save yet', 'success');
+  if (!quiet) showToast(ok ? 'Saves and achievements are up to date' : 'Could not reach the cloud. Try again.', ok ? 'success' : 'error');
 }
+// Coming back from a game tab: pick up new saves and achievements without a click.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && activeSession?.user && !$('profile-view').classList.contains('hidden')) refreshHypertonSave(true);
+});
 
 async function persistProfilePatch(patch) {
   if (!activeProfile || !activeSession?.user) return;
@@ -1290,8 +1350,11 @@ function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;',
 // ---------------------------------------------------------------------------
 // Where the Play / Launch button sends the player. Leave empty to keep the
 // launch overlay as a preview only.
-const HYPERTON_URL = '';
-const REPERCUSSION_URL = 'https://gh0stfish.github.io/Repercussions/';
+// The games live next to the launcher on the same origin (gh0stfish.github.io
+// today, or a custom domain later), which is what lets them share one sign-in.
+const SITE_ORIGIN = /^https?:$/.test(location.protocol) ? location.origin : 'https://gh0stfish.github.io';
+const HYPERTON_URL = SITE_ORIGIN + '/Hyperton/';
+const REPERCUSSION_URL = SITE_ORIGIN + '/Repercussions/';
 
 const PANES = ['home','library','game','profile','settings','account'];
 const PANE_TITLES = {home:'Home',library:'Library',game:'Hyperton',profile:'Profile',settings:'Settings',account:'Security'};
@@ -1324,6 +1387,12 @@ const ICONS = {
   diamond:'<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18"/>',
   spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
   key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+  briefcase:'<rect x="3" y="7" width="18" height="13"/><path d="M9 7V4h6v3M3 13h18"/>',
+  book:'<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6M20 4v14h-6"/>',
+  coin:'<circle cx="12" cy="12" r="9"/><path d="M15 9c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3-1.5M12 6v1.5M12 16.5V18"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  sword:'<path d="M14 4h6v6L9 21l-3-3zM5 14l5 5M3 21l3-3"/>',
   palette:'<circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor"/><circle cx="16" cy="10" r="1.2" fill="currentColor"/><path d="M12 21a3 3 0 0 1 0-6h3"/>'
 };
 function icon(n){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;}
@@ -1331,8 +1400,8 @@ function ic(n){return `<span class="ic">${icon(n)}</span>`;}
 function hydrateIcons(root=document){root.querySelectorAll('[data-ic]').forEach(el=>{if(!el.firstChild)el.innerHTML=icon(el.dataset.ic);});}
 
 const GAMES = [
-  {id:'hyperton',title:'Hyperton',art:'hyp',status:'ready',sub:'Browser · Cloud save',url:HYPERTON_URL},
-  {id:'repercussion',title:'Repercussion',art:'rep',status:'ready',sub:'Browser · Weapon fighter',url:REPERCUSSION_URL},
+  {id:'hyperton',title:'Hyperton',art:'hyp',status:'ready',sub:'City life sim · Cloud save',url:HYPERTON_URL},
+  {id:'repercussion',title:'Repercussion',art:'rep',status:'ready',sub:'Weapon fighter · Cloud save',url:REPERCUSSION_URL},
   {id:'next-1',title:'Unannounced',art:'soon-art',status:'soon',sub:'In development'}
 ];
 function gameById(id){return GAMES.find(g=>g.id===id);}
@@ -1341,7 +1410,7 @@ function gameCard(g){
     return `<div class="gcard locked" aria-disabled="true"><div class="poster cut"><div class="art ${g.art}"></div><div class="lock-ic">${ic('lock')}</div><span class="ttl">???</span></div><div class="meta"><b>${escapeHtml(g.title)}</b><span>${escapeHtml(g.sub)}</span></div></div>`;
   }
   const has = g.id==='repercussion' ? repProgress().has : !!activeSaveRow;
-  const label = g.id==='repercussion' ? 'Local save' : 'Synced';
+  const label = g.id==='repercussion' && !repSaveRow ? 'This device' : 'Synced';
   const badge = has ? `<span class="badge corner" style="background:rgba(7,6,10,.7)">${label}</span>` : '<span class="badge acc corner" style="background:rgba(7,6,10,.7)">New</span>';
   return `<button class="gcard" onclick="openGame('${g.id}')"><div class="poster cut"><div class="art ${g.art}"></div>${badge}<span class="ttl">${escapeHtml(g.title)}</span><span class="play" onclick="event.stopPropagation();openLaunch('${g.id}')" title="Play">${ic('play')}</span></div><div class="meta"><b>${escapeHtml(g.title)}</b><span>${escapeHtml(g.sub)}</span></div></button>`;
 }
@@ -1363,16 +1432,17 @@ function openGame(id){
   setText('crumb',g.title);document.title=`${g.title} · Floats ID`;
 }
 function setRepTab(t){
-  ['overview','progress','controls'].forEach(x=>$('rt-'+x).classList.toggle('hidden',x!==t));
+  ['overview','progress','achievements','controls'].forEach(x=>$('rt-'+x).classList.toggle('hidden',x!==t));
   document.querySelectorAll('#rd-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
 }
 
-// --- Repercussion (progress lives in the game's own localStorage) ----------
+// --- Repercussion (cloud save on this Floats ID; falls back to this browser) -
 const REP_KEYS={unlocks:'repercussion.unlocks.v1',campaign:'repercussion.campaign.v1',stats:'repercussion.stats.v1'};
 const REP_CHAMPIONS=20, REP_ROSTER=10;
 function repRead(k){try{const v=localStorage.getItem(k);return v==null?null:JSON.parse(v);}catch{return null;}}
 function repProgress(){
-  const unlocks=repRead(REP_KEYS.unlocks), camp=repRead(REP_KEYS.campaign), stats=repRead(REP_KEYS.stats);
+  const c=repSaveRow?.save_data;
+  const unlocks=c?c.unlocks:repRead(REP_KEYS.unlocks), camp=c?c.campaign:repRead(REP_KEYS.campaign), stats=c?c.stats:repRead(REP_KEYS.stats);
   const chars=Array.isArray(unlocks?.characters)?unlocks.characters:[];
   return {
     has: !!(unlocks||camp||stats),
@@ -1386,10 +1456,11 @@ function repProgress(){
 function renderRepercussion(){
   const rp=repProgress();
   setText('rd-play', rp.camp && !rp.camp.completed ? 'Continue' : 'Play');
-  $('rp-badge').textContent = rp.has ? 'Local save' : 'No save found';
+  $('rp-badge').textContent = repSaveRow ? 'Cloud save · synced ' + relTime(repSaveRow.updated_at) : rp.has ? 'This device only' : 'No save found';
   $('rp-badge').className = 'badge' + (rp.has ? '' : ' mut');
+  renderAchList('rp-ach', 'repercussion', 'rp-ach-count', 'rp-ach-bar');
   if(!rp.has){
-    $('rp-body').innerHTML = `<p class="empty" style="text-align:left;padding:6px 0">No Repercussion progress in this browser yet. The game keeps its saves in its own browser storage, so they show up here when you play on this device and Floats ID is served from the same site as the game.</p>`;
+    $('rp-body').innerHTML = `<p class="empty" style="text-align:left;padding:6px 0">No Repercussion progress yet. Play signed in with this Floats ID (you are signed in automatically) and your campaign, champions and record are saved here.</p>`;
     return;
   }
   const pct=Math.round(rp.champs/rp.champTotal*100);
@@ -1420,14 +1491,14 @@ function featureSlides(){
   return [
     {id:'hyperton',art:'hyp',title:'Hyperton',
      eyebrow:s.has?'Continue playing':'Start your first run',
-     line:s.has?`Checkpoint ${s.stage} · level ${s.level}. Pick up on any device exactly where you stopped.`:'Your Floats ID keeps your Hyperton run synced across browsers and devices.',
+     line:s.has?`${s.name}, day ${s.day} in the city. Pick up on any device exactly where you stopped.`:'Your Floats ID keeps every Hyperton life synced across browsers and devices.',
      play:s.has?'Continue':'Play',
-     chips:[[s.level,'Run level'],[s.stage,'Checkpoint'],[fmtDuration(s.secs),'Logged time']]},
+     chips:s.has?[[s.level,'Level'],['$'+Number(s.money).toLocaleString(),'Money'],[`${achCount('hyperton')}/${achList('hyperton').length}`,'Achievements']]:[['14','Achievements'],['Cloud','Saves'],['Free','Price']]},
     {id:'repercussion',art:'rep',title:'Repercussion',
      eyebrow:rp.has?'Continue the gauntlet':'New in your library',
      line:'Vharzun, The Collector, sends ten of his champions at you. Beat them and they fight for you.',
      play:rp.camp&&!rp.camp.completed?'Continue':'Play',
-     chips:rp.has?[[`${rp.champs}/${rp.champTotal}`,'Champions'],[rp.wins,'Wins'],[rp.cleared,'Campaigns cleared']]:[[23,'Fighters'],[4,'Modes'],['Touch + keys','Controls']]}
+     chips:rp.has?[[`${rp.champs}/${rp.champTotal}`,'Champions'],[rp.wins,'Wins'],[`${achCount('repercussion')}/${achList('repercussion').length}`,'Achievements']]:[[23,'Fighters'],[4,'Modes'],['Touch + keys','Controls']]}
   ];
 }
 function renderFeature(){
@@ -1459,9 +1530,9 @@ function restartFeatTimer(){
 function renderRecent(){
   const s=saveStats(), rp=repProgress(), rows=[];
   rows.push({id:'hyperton',art:'hyp',t:activeSaveRow?.updated_at||0,title:'Hyperton',
-    line:s.has?`Level ${s.level} · ${s.stage} · ${fmtDuration(s.secs)} played · synced ${relTime(activeSaveRow.updated_at)}`:'No cloud save yet.'});
-  rows.push({id:'repercussion',art:'rep',t:rp.camp?.startedAt||0,title:'Repercussion',
-    line:rp.has?`${rp.champs}/${rp.champTotal} champions · ${rp.wins} wins · saved on this device`:'Not played on this device yet.'});
+    line:s.has?`${s.name} · day ${s.day} · level ${s.level} · synced ${relTime(activeSaveRow.updated_at)}`:'No cloud save yet.'});
+  rows.push({id:'repercussion',art:'rep',t:repSaveRow?.updated_at||rp.camp?.startedAt||0,title:'Repercussion',
+    line:rp.has?`${rp.champs}/${rp.champTotal} champions · ${rp.wins} wins · ${repSaveRow?'synced '+relTime(repSaveRow.updated_at):'saved on this device'}`:'Not played yet.'});
   rows.sort((a,b)=>new Date(b.t||0)-new Date(a.t||0));
   $('recent-list').innerHTML=rows.map(r=>`<div class="recent"><div class="thumb"><div class="art ${r.art}" style="position:absolute;inset:0"></div></div><div><b>${r.title}</b><span class="sm">${escapeHtml(r.line)}</span></div><button class="btn alt sm" onclick="openGame('${r.id}')">View</button></div>`).join('');
 }
@@ -1473,35 +1544,67 @@ function setGameTab(t){
 // --- Save + milestones -----------------------------------------------------
 function saveStats(){
   const meta = activeSaveRow?.meta || {};
-  const saveObj = activeSaveRow?.save_data || {};
+  const st = activeSaveRow?.save_data?.state || {};
   return {
     has: !!activeSaveRow,
-    level: meta.level ?? saveObj.level ?? 1,
-    stage: meta.stage ?? saveObj.stage ?? (activeSaveRow ? 'Active Run' : 'None'),
-    score: meta.score ?? saveObj.score ?? 0,
-    secs: Number(meta.playtimeSeconds ?? saveObj.playtimeSeconds ?? 0) || 0,
-    meta, saveObj
+    name: meta.characterName || st.name || 'Your life',
+    level: meta.level ?? st.level ?? 1,
+    day: meta.day ?? st.day ?? 1,
+    money: meta.money ?? st.money ?? 0,
+    job: meta.job ?? st.employment?.title ?? null,
+    meta, saveObj: activeSaveRow?.save_data || {}
   };
 }
-const MILESTONES = [
-  {n:'First Dive',d:'Store a cloud save',ic:'cloud',t:s=>s.has},
-  {n:'Going Deeper',d:'Reach run level 5',ic:'bolt',t:s=>Number(s.level)>=5},
-  {n:'Hyper Drive',d:'Reach run level 10',ic:'bolt',t:s=>Number(s.level)>=10},
-  {n:'Abyss Walker',d:'Reach run level 25',ic:'diamond',t:s=>Number(s.level)>=25},
-  {n:'Point Maker',d:'Score 1,000',ic:'star',t:s=>Number(s.score)>=1000},
-  {n:'High Scorer',d:'Score 10,000',ic:'trophy',t:s=>Number(s.score)>=10000},
-  {n:'Settled In',d:'Play for 1 hour',ic:'clock',t:s=>s.secs>=3600},
-  {n:'Regular',d:'Play for 10 hours',ic:'flag',t:s=>s.secs>=36000}
-];
-function renderMilestones(s){
-  const got = MILESTONES.map(m=>!!m.t(s));
-  const n = got.filter(Boolean).length, pct = Math.round(n/MILESTONES.length*100)+'%';
-  const html = MILESTONES.map((m,i)=>`<div class="a${got[i]?'':' lock'}" title="${escapeHtml(m.d)}"><div>${ic(got[i]?m.ic:'lock')}</div><b>${escapeHtml(m.n)}</b>${escapeHtml(m.d)}</div>`).join('');
-  $('ach').innerHTML = html; $('ach-full').innerHTML = html;
-  ['ms-count','ms-count2'].forEach(id=>$(id).textContent=`${n} of ${MILESTONES.length} unlocked`);
-  $('ms-bar').style.width = pct; $('ms-bar2').style.width = pct;
-  $('stat-ms').innerHTML = `${n}<i>/${MILESTONES.length}</i>`;
+
+// --- Achievements (catalog: achievement_defs; progress: player_achievements) ---
+const GAME_TITLES = {hyperton:'Hyperton', repercussion:'Repercussion'};
+function achList(game){
+  return achDefs.filter(d=>!game||d.game===game).map(d=>{
+    const r = achRows.find(x=>x.game===d.game&&x.achievement_id===d.id) || {};
+    return {...d, progress: Math.min(d.target, r.progress||0), unlocked: !!r.unlocked_at, unlockedAt: r.unlocked_at||null};
+  });
+}
+function achCount(game){return achList(game).filter(a=>a.unlocked).length;}
+/** Locked achievements the player is closest to, taking turns between games so each one has a next step. */
+function upNext(n){
+  const byGame = {};
+  achList().filter(a=>!a.unlocked)
+    .sort((a,b)=>(b.progress/b.target)-(a.progress/a.target) || a.sort-b.sort)
+    .forEach(a=>(byGame[a.game] = byGame[a.game] || []).push(a));
+  const queues = Object.values(byGame).sort((x,y)=>(y[0].progress/y[0].target)-(x[0].progress/x[0].target));
+  const out = [];
+  while(out.length<n && queues.some(q=>q.length)) queues.forEach(q=>{ if(q.length && out.length<n) out.push(q.shift()); });
+  return out;
+}
+function achRow(a, opts={}){
+  const pct = Math.round(a.progress/a.target*100);
+  const right = a.unlocked
+    ? `<div class="ar"><small>Unlocked</small>${escapeHtml(new Date(a.unlockedAt).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</div>`
+    : opts.play ? `<button class="btn sm" onclick="openLaunch('${a.game}')">${ic('play')}Play</button>`
+    : a.target>1 ? `<div class="ar">${a.progress.toLocaleString()}/${a.target.toLocaleString()}</div>` : '';
+  return `<div class="arow${a.unlocked?' got':''}"><div class="ai">${ic(a.unlocked?(a.icon||'trophy'):'lock')}</div><div class="at"><b>${escapeHtml(a.title)}${opts.game?`<span class="gt">${escapeHtml(GAME_TITLES[a.game]||a.game)}</span>`:''}</b><span>${escapeHtml(a.description)}</span>${!a.unlocked&&a.hint?`<em>${escapeHtml(a.hint)}</em>`:''}${!a.unlocked&&a.target>1?`<div class="prog"><i style="width:${pct}%"></i></div>`:''}</div>${right}</div>`;
+}
+function renderAchList(listId, game, countId, barId){
+  const list = achList(game), n = list.filter(a=>a.unlocked).length;
+  // Unlocked first (newest first), then locked ones closest to done.
+  const sorted = [...list.filter(a=>a.unlocked).sort((a,b)=>new Date(b.unlockedAt)-new Date(a.unlockedAt)), ...list.filter(a=>!a.unlocked).sort((a,b)=>(b.progress/b.target)-(a.progress/a.target)||a.sort-b.sort)];
+  $(listId).innerHTML = list.length ? sorted.map(a=>achRow(a)).join('') : '<p class="empty">Achievements could not be loaded. Tap Sync to try again.</p>';
+  if(countId) setText(countId, `${n} of ${list.length} unlocked`);
+  if(barId) $(barId).style.width = (list.length?Math.round(n/list.length*100):0)+'%';
+}
+function renderAchievements(){
+  const all = achList(), n = all.filter(a=>a.unlocked).length, pct = (all.length?Math.round(n/all.length*100):0)+'%';
+  const next = upNext(4);
+  $('up-next').innerHTML = next.length ? next.map(a=>achRow(a,{game:true,play:true})).join('')
+    : all.length ? '<p class="empty">Every achievement unlocked. Legendary.</p>' : '<p class="empty">Achievements could not be loaded. Tap Sync to try again.</p>';
+  // Profile: every game, as tiles.
+  $('ach').innerHTML = all.map(a=>`<div class="a${a.unlocked?'':' lock'}" title="${escapeHtml(GAME_TITLES[a.game]+': '+a.description)}"><div>${ic(a.unlocked?(a.icon||'trophy'):'lock')}</div><b>${escapeHtml(a.title)}</b>${escapeHtml(GAME_TITLES[a.game])}</div>`).join('');
+  setText('ms-count', `${n} of ${all.length} unlocked`);
+  $('ms-bar').style.width = pct;
+  $('stat-ms').innerHTML = `${n}<i>/${all.length}</i>`;
   $('count-ms').textContent = n;
+  renderAchList('ach-full', 'hyperton', 'ms-count2', 'ms-bar2');
+  renderAchList('rp-ach', 'repercussion', 'rp-ach-count', 'rp-ach-bar');
 }
 function humanKey(k){return String(k).replace(/_/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());}
 function fmtVal(k,v){
@@ -1534,7 +1637,10 @@ function copyRawSave(){
 // --- Activity --------------------------------------------------------------
 function renderFeed(){
   const p=activeProfile, u=activeSession?.user, s=saveStats(), items=[];
-  if(activeSaveRow?.updated_at) items.push({t:activeSaveRow.updated_at,ic:'cloud',b:'Hyperton cloud save synced',d:`Level ${s.level} · ${s.stage}`});
+  if(activeSaveRow?.updated_at) items.push({t:activeSaveRow.updated_at,ic:'cloud',b:'Hyperton cloud save synced',d:`${s.name} · day ${s.day} · level ${s.level}`});
+  if(repSaveRow?.updated_at) items.push({t:repSaveRow.updated_at,ic:'cloud',b:'Repercussion cloud save synced',d:`${repProgress().champs}/${REP_CHAMPIONS} champions`});
+  achList().filter(a=>a.unlocked).sort((a,b)=>new Date(b.unlockedAt)-new Date(a.unlockedAt)).slice(0,5)
+    .forEach(a=>items.push({t:a.unlockedAt,ic:'trophy',b:`Achievement unlocked: ${a.title}`,d:`${GAME_TITLES[a.game]} · ${a.description}`}));
   if(p?.updated_at && p?.created_at && new Date(p.updated_at)-new Date(p.created_at)>60000) items.push({t:p.updated_at,ic:'user',b:'Profile updated',d:p.bio||'Display name, handle or picture changed'});
   const rp=repProgress();
   if(rp.camp?.startedAt) items.push({t:rp.camp.startedAt,ic:'bolt',b:rp.camp.completed?'Repercussion campaign cleared':'Repercussion campaign started',d:`${rp.champs}/${rp.champTotal} champions collected`});
@@ -1542,6 +1648,7 @@ function renderFeed(){
   const created = p?.created_at || u?.created_at;
   if(created) items.push({t:created,ic:'spark',b:'Floats ID created',d:`@${p?.username}#${p?.tag}`});
   items.sort((a,b)=>new Date(b.t)-new Date(a.t));
+  items.splice(8);
   $('feed').innerHTML = items.length
     ? items.map(i=>`<li><span class="fi">${ic(i.ic)}</span><div><b>${escapeHtml(i.b)}</b><span>${escapeHtml(i.d)} · ${relTime(i.t)}</span></div></li>`).join('')
     : '<li class="empty">No activity yet.</li>';
@@ -1662,7 +1769,7 @@ async function signOutEverywhere(){
   if(!confirm('Sign out of Floats ID on every device and browser?'))return;
   const {error}=await sb.auth.signOut({scope:'global'});
   if(error){showToast(error.message,'error');return;}
-  activeSession=null;activeProfile=null;activeSaveRow=null;paneReady=false;
+  activeSession=null;activeProfile=null;activeSaveRow=null;hypertonLives=[];repSaveRow=null;achRows=[];paneReady=false;
   showToast('Signed out on all devices','success');
   renderAuthView();
 }
@@ -1678,16 +1785,16 @@ function openLaunch(id){
   $('modal-launch-l').textContent=`Launch ${g.title}`;
   if(id==='repercussion'){
     const rp=repProgress();
-    setText('modal-r1','Saves');setText('modal-save-status','On this device');
-    setText('modal-r2','Progress');setText('modal-resume',rp.has?`${rp.champs}/${rp.champTotal} champions`:'New game');
-    setText('modal-who','Your Floats ID');
-    setText('modal-note','Opens in a new tab. Best played in landscape.');
+    setText('modal-r1','Cloud save');setText('modal-save-status',repSaveRow?'Synced':'Ready');
+    setText('modal-r2','Progress');setText('modal-resume',rp.has?`${rp.champs}/${rp.champTotal} champions · ${achCount('repercussion')}/${achList('repercussion').length} achievements`:'New game');
+    setText('modal-who','Signed in with Floats ID');
+    setText('modal-note','Opens in a new tab, already signed in. Best played in landscape.');
   }else{
     const s=saveStats();
     setText('modal-r1','Cloud save');setText('modal-save-status',s.has?'Synced':'Ready');
-    setText('modal-r2','Resume from');setText('modal-resume',s.has?`${s.stage} · level ${s.level}`:'New run');
+    setText('modal-r2','Resume from');setText('modal-resume',s.has?`${s.name} · day ${s.day}`:'New life');
     setText('modal-who','Signed in with Floats ID');
-    setText('modal-note','');
+    setText('modal-note','Opens in a new tab, already signed in.');
   }
   $('hyperton-modal').classList.add('on');
 }
