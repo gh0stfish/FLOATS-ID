@@ -74,6 +74,22 @@
     return clientPromise;
   }
 
+  /** Sign-in methods switched on in Supabase (Google is hidden unless it really works). */
+  let settingsPromise = null;
+  function googleEnabled() {
+    if (!settingsPromise) {
+      settingsPromise = fetch(SUPABASE_URL + '/auth/v1/settings', { headers: { apikey: SUPABASE_KEY } })
+        .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    }
+    return settingsPromise.then((st) => !!(st && st.external && st.external.google));
+  }
+  function friendlyAuthError(ex, fallback) {
+    const m = String((ex && ex.message) || '');
+    if (/sending .*email|confirmation email|smtp/i.test(m) || (ex && ex.status === 500)) return 'We couldn\'t send your verification email right now. Please try again in a few minutes.';
+    if (/rate limit|too many|security purposes/i.test(m)) return 'Too many tries. Wait a minute, then try again.';
+    return m || fallback;
+  }
+
   /* ------------------------------------------------------------------ */
   /* State                                                               */
   /* ------------------------------------------------------------------ */
@@ -627,7 +643,7 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
         '<form data-form novalidate><div class="f"><label for="fe">Email</label><input id="fe" type="email" autocomplete="email" required placeholder="player@floats.gg" value="' + esc(m.data.email || '') + '"></div>' +
         '<div class="f"><label for="fp">Password</label><input id="fp" type="password" autocomplete="current-password" required placeholder="••••••••"></div>' +
         '<p class="err" data-err hidden></p><button class="btn block" type="submit">Sign in</button></form>' +
-        '<div class="or">OR</div><button class="btn ghost block" data-google>Continue with Google</button>' +
+        '<div data-google-wrap hidden><div class="or">OR</div><button class="btn ghost block" data-google>Continue with Google</button></div>' +
         '<p class="center" style="margin-top:16px"><button class="link" data-launcher>Forgot password? Reset it in Floats ID</button></p>' +
         (m.intent === 'ask' ? '' : '<p class="center" style="margin-top:10px"><button class="link" data-guest>Keep playing as a guest</button></p>');
     },
@@ -635,6 +651,7 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
       const err = q('[data-err]');
       const fail = (t) => { err.textContent = t; err.hidden = false; };
       q('[data-google]').onclick = () => this.google();
+      googleEnabled().then((on) => { const w = q('[data-google-wrap]'); if (w) w.hidden = !on; });
       if (q('[data-guest]')) q('[data-guest]').onclick = () => this.finish('cancel');
       q('[data-form]').onsubmit = async (e) => {
         e.preventDefault();
@@ -661,12 +678,13 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
         '<div class="f"><label for="fe">Email</label><input id="fe" type="email" autocomplete="email" required placeholder="player@floats.gg" value="' + esc(m.data.email || '') + '"></div>' +
         '<div class="f"><label for="fp">Password</label><input id="fp" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"></div>' +
         '<p class="err" data-err hidden></p><button class="btn block" type="submit">Create my Floats ID</button></form>' +
-        '<div class="or">OR</div><button class="btn ghost block" data-google>Continue with Google</button>';
+        '<div data-google-wrap hidden><div class="or">OR</div><button class="btn ghost block" data-google>Continue with Google</button></div>';
     },
     w_signup(q, m) {
       const err = q('[data-err]');
       const fail = (t) => { err.textContent = t; err.hidden = false; };
       q('[data-google]').onclick = () => this.google();
+      googleEnabled().then((on) => { const w = q('[data-google-wrap]'); if (w) w.hidden = !on; });
       q('[data-form]').onsubmit = async (e) => {
         e.preventDefault();
         const name = q('#fn').value.trim(), email = q('#fe').value.trim().toLowerCase(), password = q('#fp').value;
@@ -689,7 +707,7 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
           this.go('verify');
         } catch (ex) {
           btn.disabled = false; btn.textContent = 'Create my Floats ID';
-          fail(ex.message || 'Could not create your Floats ID.');
+          fail(friendlyAuthError(ex, 'Could not create your Floats ID.'));
         }
       };
     },
@@ -752,6 +770,7 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
     },
 
     async google() {
+      if (!(await googleEnabled())) { toast('Google sign-in is not available yet. Use your email instead.'); return; }
       try {
         const sb = await client();
         const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href.split('#')[0] } });
