@@ -27,6 +27,12 @@ and an **Up next** list of the goals you are closest to. It refreshes when you c
 
 All player tables use row-level security: a player can only read and write their own rows.
 
+**Only confirmed accounts are Floats IDs.** Supabase stores a sign-up as soon as the form is sent, but the
+profile (display name and handle#tag) is only created once the email code is confirmed. Analytics only count
+confirmed accounts. Sign-ups that are never confirmed are deleted after 24 hours by the hourly
+`floats-purge-unconfirmed` pg_cron job. Keep **Confirm email** switched on in Supabase (Authentication → Sign In /
+Providers → Email), or every sign-up counts as confirmed straight away.
+
 ### Adding an achievement
 
 Add a row to `achievement_defs` (new migration) and the same id, title and target to the game's catalog
