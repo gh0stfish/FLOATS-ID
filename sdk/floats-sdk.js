@@ -17,7 +17,14 @@
  *   Floats.client()               Promise of the shared Supabase client
  *   Floats.toast(text)
  *   Floats.track.start(game)      count this visit and its play time (init does it for you;
- *                                 pass track:false to init to turn it off)
+ *                                 pass track:false to init to turn it off). Only runs once the
+ *                                 player allows play statistics (consent banner); never with
+ *                                 Global Privacy Control on.
+ *   Floats.privacy.open(view)     privacy & data panel ('privacy' | 'delete'): stats on/off,
+ *                                 download my data, delete my Floats ID
+ *   Floats.privacy.analytics      true when play statistics are allowed on this device
+ *   Floats.legal.ensure()         signed-in player has agreed to the current Terms (asks if not)
+ *   Floats.legal.privacy / .terms URLs of the legal pages
  *
  * The UI lives in a Shadow DOM so it never inherits or leaks a game's styles.
  * Every Floats site is served from the same origin, so the Supabase session in
@@ -30,9 +37,21 @@
 
   const SUPABASE_URL = 'https://qcmevhlnsmjvtvnnzcxc.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_QCBr5IhW8bhaeIp4KG0Vkw_9VswUn7r';
-  const SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
   // Same origin as the game (github.io or the custom domain), so the launcher shares the sign-in.
   const LAUNCHER_URL = (/^https?:$/.test(location.protocol) ? location.origin : 'https://gh0stfish.github.io') + '/FLOATS-ID/';
+  // supabase-js is served next to this file (no third-party CDN sees players' IP addresses).
+  const SDK_SRC = (document.currentScript && document.currentScript.src) || '';
+  const SUPABASE_JS = SDK_SRC ? new URL('supabase.js', SDK_SRC).href : LAUNCHER_URL + 'sdk/supabase.js';
+
+  // Legal. Bump TERMS_VERSION when the Terms or Privacy Policy change in a way players must agree to.
+  const TERMS_VERSION = '2026-12-05';
+  // The contact address lives only on the legal pages (FLOATS-ID/legal), so it is changed in one place.
+  const LEGAL = {
+    privacy: LAUNCHER_URL + 'legal/privacy.html',
+    terms: LAUNCHER_URL + 'legal/terms.html',
+    storage: LAUNCHER_URL + 'legal/privacy.html#storage',
+    contact: LAUNCHER_URL + 'legal/privacy.html#contact'
+  };
 
   /* ------------------------------------------------------------------ */
   /* Storage helpers (never throw: private mode / file:// can block it)  */
@@ -63,7 +82,7 @@
         let s = document.querySelector('script[data-floats-supabase]');
         if (!s) {
           s = document.createElement('script');
-          s.src = SUPABASE_CDN; s.async = true; s.dataset.floatsSupabase = '1';
+          s.src = SUPABASE_JS; s.async = true; s.dataset.floatsSupabase = '1';
           document.head.appendChild(s);
         }
         s.addEventListener('load', make, { once: true });
@@ -121,7 +140,19 @@
       profile = await loadProfile(user);
       emit();
       Achievements._onSignIn();
+      if (changed) Legal.ensure();
     }
+  }
+
+  /** Pages that never called init (the launcher, legal pages): pick up the signed-in player quietly. */
+  async function adoptSession() {
+    if (inited) return;
+    try {
+      const sb = await client();
+      const { data } = await sb.auth.getSession();
+      const u = (data && data.session && data.session.user) || null;
+      if ((u && u.id) !== (user && user.id) || (u && !profile)) { user = u; profile = u ? await loadProfile(u) : null; }
+    } catch (e) { /* keep what we had */ }
   }
 
   async function signOut() {
@@ -135,6 +166,79 @@
     return user ? (user.email || 'Player').split('@')[0] : 'Guest';
   }
   function handle() { return profile ? '@' + profile.username + '#' + profile.tag : (user && user.email) || ''; }
+
+  /* ------------------------------------------------------------------ */
+  /* Consent: play statistics only with the player's OK on this device.  */
+  /* Global Privacy Control (navigator.globalPrivacyControl) counts as   */
+  /* "no". The choice is shared by the launcher and every game (same     */
+  /* origin) and can be changed any time in Privacy & data.              */
+  /* ------------------------------------------------------------------ */
+  const CONSENT_KEY = 'floats.consent';
+  const Consent = {
+    gpc() { try { return navigator.globalPrivacyControl === true; } catch (e) { return false; } },
+    get() { const c = store.get(CONSENT_KEY, null); return c && typeof c.analytics === 'boolean' ? c : null; },
+    decided() { return this.gpc() || !!this.get(); },
+    analytics() { if (this.gpc()) return false; const c = this.get(); return !!(c && c.analytics); },
+    set(on) {
+      const was = this.analytics();
+      store.set(CONSENT_KEY, { analytics: !!on, v: 1, at: new Date().toISOString() });
+      this.apply(was);
+    },
+    apply(was) {
+      const now = this.analytics();
+      UI.hideConsent();
+      if (now && !was) Tracker.resume();
+      if (!now && was) Tracker.withdraw();
+      try { window.dispatchEvent(new CustomEvent('floats:consent', { detail: { analytics: now } })); } catch (e) { /* ignore */ }
+      if (UI.pendingNudge) UI.showNudge();
+      UI.refresh();
+    }
+  };
+  // Another tab (the launcher or a game) changed the choice.
+  window.addEventListener('storage', (e) => {
+    if (e.key !== CONSENT_KEY) return;
+    let was = false;
+    try { const o = JSON.parse(e.oldValue || 'null'); was = !Consent.gpc() && !!(o && o.analytics); } catch (x) { /* ignore */ }
+    Consent.apply(was);
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Terms: a signed-in player must have agreed to the current version.  */
+  /* ------------------------------------------------------------------ */
+  const Legal = {
+    checking: null,
+    okKey(uid) { return 'floats.terms.' + uid; },
+    /** Resolves true when the signed-in player has agreed (or nobody is signed in). */
+    ensure() {
+      if (this.checking) return this.checking;
+      this.checking = (async () => {
+        let sb, uid;
+        try {
+          sb = await client();
+          const { data } = await sb.auth.getSession();
+          uid = data && data.session && data.session.user && data.session.user.id;
+        } catch (e) { return true; }
+        if (!uid) return true;
+        if (store.get(this.okKey(uid), '') === TERMS_VERSION) return true;
+        try {
+          const { data, error } = await sb.rpc('my_terms');
+          if (error) return true;                 // never lock players out over a network or server problem
+          if (data && data.version === TERMS_VERSION) { store.set(this.okKey(uid), TERMS_VERSION); return true; }
+        } catch (e) { return true; }
+        await adoptSession();
+        return new Promise((resolve) => UI.open('terms', 'terms', (r) => resolve(r === 'agreed')));
+      })().finally(() => { this.checking = null; });
+      return this.checking;
+    },
+    async accept(ageGroup) {
+      const sb = await client();
+      const { error } = await sb.rpc('accept_terms', { p_version: TERMS_VERSION, p_age_group: ageGroup });
+      if (error) throw error;
+      const { data } = await sb.auth.getSession();
+      const uid = data && data.session && data.session.user && data.session.user.id;
+      if (uid) store.set(this.okKey(uid), TERMS_VERSION);
+    }
+  };
 
   /* ------------------------------------------------------------------ */
   /* Play-time tracking: one session per visit, guests included.         */
@@ -189,9 +293,29 @@
       return fetch(SUPABASE_URL + '/rest/v1/rpc/' + name, { method: 'POST', headers, body: JSON.stringify(body), keepalive: !!keepalive })
         .then((r) => (r.ok ? r.json() : null)).catch(() => null);
     },
+    running: false,
     start(game) {
       if (this.game || !game || !/^https?:$/.test(location.protocol) || typeof fetch !== 'function') return;
       this.game = String(game).toLowerCase();
+      if (!Consent.analytics()) { if (!Consent.decided()) UI.showConsent(); return; }
+      this.run();
+    },
+    /** The player allowed play statistics after the page loaded. */
+    resume() {
+      if (!this.game) return;
+      if (!this.running) this.run(); else if (!this.id) this.open();
+    },
+    /** The player turned play statistics off: stop, and delete what was recorded for this device. */
+    withdraw() {
+      this.id = null;
+      const v = store.get('floats.visitor', null);
+      if (typeof v === 'string') {
+        this.refreshToken().then(() => this.send('forget_device', { p_visitor: v }, true));
+      }
+      try { localStorage.removeItem('floats.visitor'); } catch (e) { /* ignore */ }
+    },
+    run() {
+      this.running = true;
       this.lastInput = this.lastTick = Date.now();
       const poke = () => {
         this.lastInput = Date.now();
@@ -211,12 +335,13 @@
       this.open();
     },
     async open() {
+      if (!Consent.analytics()) return null;
       if (this.opening) return this.opening;
       this.opening = (async () => {
         if (inited) await Promise.race([ready, new Promise((r) => setTimeout(r, 4000))]);
         await this.refreshToken();
         const id = await this.send('track_session_start', { p_game: this.game, p_visitor: this.visitor(), p_info: this.info() });
-        this.id = typeof id === 'string' ? id : null;
+        this.id = typeof id === 'string' && Consent.analytics() ? id : null;
         this.active = 0; this.sent = 0; this.lastTick = Date.now();
       })().finally(() => { this.opening = null; });
       return this.opening;
@@ -231,7 +356,7 @@
       if (Math.floor(this.active) - this.sent >= 45) { this.refreshToken().then(() => this.flush()); }
     },
     flush() {
-      if (!this.id) return;
+      if (!this.id || !Consent.analytics()) return;
       const id = this.id, secs = Math.floor(this.active);
       this.sent = secs;
       this.send('track_session_ping', { p_id: id, p_visitor: this.visitor(), p_active: secs }, true).then((ok) => {
@@ -240,7 +365,7 @@
     },
     /** Someone else signed in (or signed out) on this page: close this session, start theirs. */
     switchUser() {
-      if (!this.game) return;
+      if (!this.running || !Consent.analytics()) return;
       this.tick(); this.flush(); this.id = null;
       this.refreshToken().then(() => this.open());
     }
@@ -375,7 +500,10 @@
     cloud: '<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
     back: '<path d="M15 5l-7 7 7 7"/>',
-    ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>'
+    ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+    shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+    down: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'
   };
   function icon(n, vb) { return '<svg viewBox="' + (vb || (n === 'mark' ? '0 0 48 48' : '0 0 24 24')) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || ICONS.trophy) + '</svg>'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
@@ -482,6 +610,39 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
 .foot{display:flex;gap:8px;flex-wrap:wrap}
 .foot .btn{flex:1}
 
+/* consent banner */
+.consent{position:fixed;z-index:2147483001;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(620px,calc(100vw - 24px));background:var(--p1);border:1px solid var(--line2);border-top:3px solid var(--pur);padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.65);display:flex;gap:14px;align-items:center;animation:fade .25s ease}
+.consent .ci{width:30px;height:30px;flex:none;color:var(--pur2)}
+.consent p{flex:1;font-size:12.5px;color:var(--mut);line-height:1.45}
+.consent p b{display:block;color:var(--txt);font-size:13.5px;margin-bottom:2px}
+.consent a,.legal a{color:var(--pur2);text-decoration:underline;text-underline-offset:2px}
+.consent .row{display:flex;gap:8px;flex:none}
+@media (max-width:620px){.consent{flex-wrap:wrap}.consent .ci{display:none}.consent .row{width:100%}.consent .row .btn{flex:1}}
+
+/* forms: age + agreement */
+select{width:100%;height:44px;background:#0a0810;border:1px solid var(--line);border-bottom:2px solid var(--line2);color:var(--txt);padding:0 12px;font:15px 'Barlow',system-ui,sans-serif;outline:0;border-radius:0}
+select:focus{border-color:var(--pur)}
+.chk{display:flex;gap:10px;align-items:flex-start;font:13px/1.45 'Barlow',system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--txt);margin:2px 0 14px;cursor:pointer}
+.chk input{width:18px;height:18px;flex:none;margin-top:1px;padding:0;-webkit-appearance:auto;appearance:auto;accent-color:var(--pur)}
+.chk a{color:var(--pur2);text-decoration:underline;text-underline-offset:2px}
+.legal{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mut);text-align:center}
+
+/* privacy & data */
+.opt{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--p2);border:1px solid var(--line);margin-bottom:10px}
+.opt b{display:block;font-size:14px}
+.opt span{display:block;color:var(--mut);font-size:12px;line-height:1.4}
+.sw{width:46px;height:26px;flex:none;border-radius:13px;background:var(--p3);border:1px solid var(--line2);position:relative;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:transform .15s,background .15s}
+.sw[aria-checked=true]{background:var(--pur)}
+.sw[aria-checked=true]::after{transform:translateX(20px);background:#fff}
+.sw:disabled{opacity:.5;cursor:default}
+.btn.danger{background:#b3243f}
+.btn.danger:hover:not(:disabled){background:#d22d4c}
+.btn.ghost.danger{background:transparent;border-color:rgba(255,93,122,.45);color:var(--err)}
+.btn.ghost.danger:hover:not(:disabled){background:rgba(255,93,122,.08)}
+.btn i{display:block;width:16px;height:16px}
+.foot .link{flex-basis:100%;text-align:center;margin-top:6px}
+
 /* toasts */
 .toasts{position:fixed;z-index:2147483003;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:grid;gap:8px;width:min(360px,calc(100vw - 24px));pointer-events:none}
 .toast{display:flex;gap:12px;align-items:center;padding:11px 14px;background:rgba(14,12,20,.96);border:1px solid var(--line2);border-left:3px solid var(--pur2);box-shadow:0 14px 40px rgba(0,0,0,.6);animation:drop .32s cubic-bezier(.2,1.3,.5,1)}
@@ -552,8 +713,8 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
     /* --- nudge: "Sign in to your Floats account" ------------------ */
     showNudge() {
       if (user || this.nudgeEl || this.modal) return;
-      // Only over screens that show the corner button; otherwise wait until one does.
-      if (!this.cornerOn) { this.pendingNudge = true; return; }
+      // Only over screens that show the corner button, and not over the privacy banner.
+      if (!this.cornerOn || this.consentEl) { this.pendingNudge = true; return; }
       this.pendingNudge = false;
       if (store.sget('floats.nudge.dismissed.' + cfg.game) || store.get('floats.nudge.never.' + cfg.game, false)) return;
       const n = document.createElement('div');
@@ -573,6 +734,25 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
     },
     hideNudge() { if (this.nudgeEl) { this.nudgeEl.remove(); this.nudgeEl = null; } },
 
+    /* --- consent banner: shown until the player chooses ---------- */
+    showConsent() {
+      if (Consent.decided() || this.consentEl) return;
+      if (!document.body) { document.addEventListener('DOMContentLoaded', () => this.showConsent(), { once: true }); return; }
+      this.mount();
+      this.hideNudge();
+      const c = document.createElement('div');
+      c.className = 'consent'; c.setAttribute('role', 'region'); c.setAttribute('aria-label', 'Privacy choices');
+      c.innerHTML = '<span class="ci">' + icon('shield') + '</span>' +
+        '<p><b>Your privacy on Floats</b>Floats keeps a few things in this browser so you stay signed in and your games are saved. ' +
+        'With your OK we also count visits and play time (device type, browser, time zone; never your exact location) to make the games better. ' +
+        '<a href="' + esc(LEGAL.privacy) + '" target="_blank" rel="noopener">Privacy Policy</a></p>' +
+        '<div class="row"><button class="btn sm" data-yes>Allow stats</button><button class="btn sm alt" data-no>No thanks</button></div>';
+      c.querySelector('[data-yes]').onclick = () => Consent.set(true);
+      c.querySelector('[data-no]').onclick = () => Consent.set(false);
+      this.consentEl = c; this.root.append(c);
+    },
+    hideConsent() { if (this.consentEl) { this.consentEl.remove(); this.consentEl = null; } },
+
     /* --- modal ---------------------------------------------------- */
     open(view, intent, resolve, data) {
       this.mount();
@@ -587,6 +767,7 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
       if (m && m.resolve) m.resolve(result);
     },
     closeTop() {
+      if (this.modal && this.modal.view === 'terms') return;
       if (this.modal) {
         if (this.modal.intent === 'ask' && this.modal.view !== 'ask' && !user) { this.go('ask'); return; }
         this.finish(user ? 'signed-in' : 'cancel');
@@ -604,17 +785,40 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
       const back = m.intent === 'ask' && m.view !== 'ask' && !user;
       const hd = '<div class="hd">' + (back ? '<button class="ibtn" data-back aria-label="Back">' + icon('back') + '</button>' : '') +
         '<span class="mk">' + icon('mark') + '</span><span class="wm">FLOATS<small>ID</small></span><span class="sp"></span>' +
-        '<button class="ibtn" data-close aria-label="Close">' + icon('close') + '</button></div>';
+        (m.view === 'terms' ? '' : '<button class="ibtn" data-close aria-label="Close">' + icon('close') + '</button>') + '</div>';
       const body = this['v_' + m.view] ? this['v_' + m.view](m) : '';
       this.scrim.innerHTML = '<div class="card cut" role="dialog" aria-modal="true" aria-label="Floats ID">' + hd + '<div class="bd">' + body + '</div></div>';
       const q = (s) => this.scrim.querySelector(s);
-      q('[data-close]').onclick = () => this.finish(user ? 'signed-in' : 'cancel');
+      if (q('[data-close]')) q('[data-close]').onclick = () => this.finish(user ? 'signed-in' : 'cancel');
       if (q('[data-back]')) q('[data-back]').onclick = () => this.go('ask');
       this.scrim.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => this.go(b.dataset.view); });
       this.scrim.querySelectorAll('[data-launcher]').forEach((b) => { b.onclick = () => window.open(cfg.launcherUrl, '_blank', 'noopener'); });
       if (this['w_' + m.view]) this['w_' + m.view](q, m);
       const first = this.scrim.querySelector('input');
       if (first && !('ontouchstart' in window)) setTimeout(() => first.focus(), 30);
+    },
+
+    legalLine() {
+      return '<p class="legal"><a href="' + esc(LEGAL.privacy) + '" target="_blank" rel="noopener">Privacy</a> · ' +
+        '<a href="' + esc(LEGAL.terms) + '" target="_blank" rel="noopener">Terms</a> · <button class="link" style="font-size:11.5px" data-view="privacy">Privacy choices</button></p>';
+    },
+    ageFields(d) {
+      const o = (v, t) => '<option value="' + v + '"' + (d.age === v ? ' selected' : '') + '>' + t + '</option>';
+      return '<div class="f"><label for="fa">Your age</label><select id="fa" required>' + o('', 'Choose…') + o('adult', '18 or older') + o('teen', '13 to 17') + o('child', 'Under 13') + '</select></div>' +
+        '<label class="chk"><input type="checkbox" id="ft"' + (d.agree ? ' checked' : '') + '><span>I agree to the <a href="' + esc(LEGAL.terms) + '" target="_blank" rel="noopener">Terms of Service</a> and have read the ' +
+        '<a href="' + esc(LEGAL.privacy) + '" target="_blank" rel="noopener">Privacy Policy</a>.<span data-teen' + (d.age === 'teen' ? '' : ' hidden') + '> I\'m under 18 and my parent or guardian agrees too.</span></span></label>';
+    },
+    wireAge(q, d) {
+      q('#fa').onchange = () => { d.age = q('#fa').value; q('[data-teen]').hidden = d.age !== 'teen'; };
+      q('#ft').onchange = () => { d.agree = q('#ft').checked; };
+    },
+    /** The age group for the database, or an error message. */
+    checkAge(q) {
+      const age = q('#fa').value;
+      if (!age) return { error: 'Tell us your age group.' };
+      if (age === 'child') return { error: 'Floats IDs are for players 13 and older. You can keep playing as a guest; no account needed.' };
+      if (!q('#ft').checked) return { error: age === 'teen' ? 'Please read the Terms and Privacy Policy with your parent or guardian, then tick the box.' : 'Please agree to the Terms of Service to continue.' };
+      return { group: age === 'adult' ? 'adult' : 'teen_with_guardian' };
     },
 
     msgHtml(m) { return m.msg ? '<p class="' + (m.msg.ok ? 'ok' : 'err') + '">' + esc(m.msg.text) + '</p>' : ''; },
@@ -633,7 +837,7 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
         '<div class="stack"><button class="btn block" data-view="signin">Sign in with Floats ID</button>' +
         '<button class="btn alt block" data-view="signup">Create a Floats ID</button>' +
         '<button class="btn ghost block" data-guest>' + esc(d.guestLabel || 'Continue as guest') + '</button></div>' +
-        '<p class="muted center" style="margin-top:14px">Guest progress can be moved to your account later.</p>';
+        '<p class="muted center" style="margin-top:14px">Guest progress can be moved to your account later.</p>' + this.legalLine();
     },
     w_ask(q) { q('[data-guest]').onclick = () => this.finish('guest'); },
 
@@ -646,7 +850,7 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
         '<p class="err" data-err hidden></p><button class="btn block" type="submit">Sign in</button></form>' +
         '<div data-google-wrap hidden><div class="or">OR</div><button class="btn ghost block" data-google>Continue with Google</button></div>' +
         '<p class="center" style="margin-top:16px"><button class="link" data-launcher>Forgot password? Reset it in Floats ID</button></p>' +
-        (m.intent === 'ask' ? '' : '<p class="center" style="margin-top:10px"><button class="link" data-guest>Keep playing as a guest</button></p>');
+        (m.intent === 'ask' ? '' : '<p class="center" style="margin-top:10px"><button class="link" data-guest>Keep playing as a guest</button></p>') + this.legalLine();
     },
     w_signin(q, m) {
       const err = q('[data-err]');
@@ -678,14 +882,16 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
         '<form data-form novalidate><div class="f"><label for="fn">Display name</label><input id="fn" maxlength="24" autocomplete="nickname" required placeholder="Your player name" value="' + esc(m.data.name || '') + '"></div>' +
         '<div class="f"><label for="fe">Email</label><input id="fe" type="email" autocomplete="email" required placeholder="player@floats.gg" value="' + esc(m.data.email || '') + '"></div>' +
         '<div class="f"><label for="fp">Password</label><input id="fp" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"></div>' +
+        this.ageFields(m.data) +
         '<p class="err" data-err hidden></p><button class="btn block" type="submit">Create my Floats ID</button></form>' +
-        '<div data-google-wrap hidden><div class="or">OR</div><button class="btn ghost block" data-google>Continue with Google</button></div>';
+        '<div data-google-wrap hidden><div class="or">OR</div><button class="btn ghost block" data-google>Continue with Google</button></div>' + this.legalLine();
     },
     w_signup(q, m) {
       const err = q('[data-err]');
       const fail = (t) => { err.textContent = t; err.hidden = false; };
-      q('[data-google]').onclick = () => this.google();
+      q('[data-google]').onclick = () => { const a = this.checkAge(q); if (a.error) fail(a.error); else this.google(); };
       googleEnabled().then((on) => { const w = q('[data-google-wrap]'); if (w) w.hidden = !on; });
+      this.wireAge(q, m.data);
       q('[data-form]').onsubmit = async (e) => {
         e.preventDefault();
         const name = q('#fn').value.trim(), email = q('#fe').value.trim().toLowerCase(), password = q('#fp').value;
@@ -693,12 +899,14 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
         if (name.length < 2) return fail('Display name must be at least 2 characters.');
         if (!/^\S+@\S+\.\S+$/.test(email)) return fail('Enter a valid email address.');
         if (password.length < 8) return fail('Use a password with at least 8 characters.');
+        const age = this.checkAge(q);
+        if (age.error) return fail(age.error);
         const btn = q('button[type=submit]'); btn.disabled = true; btn.textContent = 'Creating…';
         try {
           const sb = await client();
           const username = name.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
           const tag = String(Math.floor(1000 + Math.random() * 9000));
-          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: name, full_name: name, username, tag } } });
+          const { data, error } = await sb.auth.signUp({ email, password, options: { data: { display_name: name, full_name: name, username, tag, terms_version: TERMS_VERSION, age_group: age.group } } });
           if (error) throw error;
           if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
             this.go('signin', { text: 'That email already has a Floats ID. Sign in instead.' });
@@ -762,12 +970,127 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
         (list.length ? '<div class="sec"><b>Achievements</b><span>' + got + ' of ' + list.length + ' unlocked</span></div><div class="bar"><i style="width:' + Math.round(got / list.length * 100) + '%"></i></div>' +
           (next.length ? '<div class="ach"><div class="muted" style="margin-bottom:-2px">Up next</div>' + next.map(item).join('') + '</div>' : '<p class="ok" style="margin:12px 0 18px">Every achievement unlocked. Legendary.</p>') +
           (m.data.all ? '<div class="ach">' + list.map(item).join('') + '</div>' : '<p style="margin:-6px 0 18px"><button class="link" data-all>See all ' + list.length + ' achievements</button></p>') : '') +
-        '<div class="foot"><button class="btn" data-launcher>Open launcher</button><button class="btn ghost" data-signout>Sign out</button></div>';
+        '<div class="foot"><button class="btn" data-launcher>Open launcher</button><button class="btn ghost" data-signout>Sign out</button>' +
+        '<button class="link" data-view="privacy">Privacy &amp; data</button></div>';
     },
     w_account(q, m) {
       if (!user) { this.w_signin(q, m); return; }
       if (q('[data-all]')) q('[data-all]').onclick = () => { m.data.all = true; this.render(); };
       q('[data-signout]').onclick = async () => { await signOut(); this.finish('cancel'); };
+    },
+
+    /* --- privacy & data ------------------------------------------- */
+    v_privacy(m) {
+      const on = Consent.analytics(), gpc = Consent.gpc();
+      return '<h2>Privacy &amp; data</h2><p class="lead">What Floats keeps about you, and your choices.</p>' + this.msgHtml(m) +
+        '<div class="opt"><div><b>Play statistics</b><span>' + (gpc
+          ? 'Off: your browser sends a Global Privacy Control signal, so Floats doesn\'t count your visits.'
+          : 'Count visits and play time on this device to help improve the games. Turning it off deletes what was recorded for this device.') +
+        '</span></div><button class="sw" role="switch" aria-label="Play statistics" aria-checked="' + on + '" data-stats' + (gpc ? ' disabled' : '') + '></button></div>' +
+        '<div class="opt"><div><b>Sign-in and saves</b><span>Always on. Floats keeps you signed in and stores game progress in this browser so the games work.</span></div></div>' +
+        (user
+          ? '<div class="sec" style="margin-top:16px"><b>Your Floats ID</b><span>' + esc(handle()) + '</span></div>' +
+            '<div class="stack"><button class="btn alt block" data-export><i>' + icon('down') + '</i>Download my data</button>' +
+            '<button class="btn ghost danger block" data-view="delete"><i>' + icon('trash') + '</i>Delete my Floats ID</button></div>'
+          : '<p class="muted" style="margin-top:12px">Playing as a guest: your progress stays in this browser. Clearing your browser\'s site data removes it.</p>') +
+        '<p class="muted" style="margin-top:14px">Questions, or want something corrected? ' + '<a class="link" href="' + esc(LEGAL.contact) + '" target="_blank" rel="noopener">contact Floats</a>' + '.</p>' +
+        '<p class="legal"><a href="' + esc(LEGAL.privacy) + '" target="_blank" rel="noopener">Privacy Policy</a> · <a href="' + esc(LEGAL.terms) + '" target="_blank" rel="noopener">Terms of Service</a></p>';
+    },
+    w_privacy(q) {
+      const sw = q('[data-stats]');
+      if (sw) sw.onclick = () => {
+        const next = !Consent.analytics();
+        Consent.set(next);
+        this.go('privacy', { ok: true, text: next ? 'Play statistics are on for this device.' : 'Play statistics are off, and what was recorded for this device is being deleted.' });
+      };
+      const ex = q('[data-export]');
+      if (ex) ex.onclick = async () => {
+        ex.disabled = true;
+        try {
+          const sb = await client();
+          const { data, error } = await sb.rpc('export_my_data');
+          if (error) throw error;
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'floats-id-' + (profile ? profile.username + '-' + profile.tag : 'data') + '.json';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          this.go('privacy', { ok: true, text: 'Your data was downloaded as a JSON file.' });
+        } catch (e2) {
+          this.go('privacy', { text: 'Could not download your data right now. Try again, or contact Floats (see the Privacy Policy).' });
+        }
+      };
+    },
+
+    v_delete(m) {
+      if (!user) return this.v_privacy(m);
+      return '<h2>Delete your Floats ID</h2><p class="lead">This permanently deletes <b>' + esc(handle()) + '</b>: your account, profile, cloud saves, achievements and play history. It can\'t be undone.</p>' +
+        '<p class="muted" style="margin:-6px 0 16px">Progress saved in this browser stays on this device until you clear it. You can download your data first in Privacy &amp; data.</p>' +
+        '<form data-form novalidate><div class="f"><label for="fd">Type DELETE to confirm</label><input id="fd" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DELETE"></div>' +
+        '<p class="err" data-err hidden></p><button class="btn danger block" type="submit">Delete forever</button></form>' +
+        '<p class="center" style="margin-top:14px"><button class="link" data-view="privacy">Keep my Floats ID</button></p>';
+    },
+    w_delete(q) {
+      if (!user) { this.w_privacy(q); return; }
+      const err = q('[data-err]');
+      const fail = (t) => { err.textContent = t; err.hidden = false; };
+      q('[data-form]').onsubmit = async (e) => {
+        e.preventDefault();
+        if (q('#fd').value.trim().toUpperCase() !== 'DELETE') return fail('Type DELETE to confirm.');
+        const btn = q('button[type=submit]'); btn.disabled = true; btn.textContent = 'Deleting…';
+        try {
+          const sb = await client();
+          const { error } = await sb.rpc('delete_my_account', { p_confirm: 'DELETE' });
+          if (error) throw error;
+          const uid = user && user.id;
+          try { localStorage.removeItem('floats.terms.' + uid); localStorage.removeItem('floats.visitor'); } catch (x) { /* ignore */ }
+          try { await sb.auth.signOut({ scope: 'local' }); } catch (x) { /* the account is gone already */ }
+          await setUser(null);
+          if (this.modal) { this.modal.view = 'deleted'; this.render(); }
+          try { window.dispatchEvent(new CustomEvent('floats:deleted')); } catch (x) { /* ignore */ }
+        } catch (ex) {
+          btn.disabled = false; btn.textContent = 'Delete forever';
+          const why = String((ex && (ex.message || ex.code)) || '');
+          fail(/could not find|does not exist|PGRST202|404/i.test(why)
+            ? 'Deleting from here isn\'t switched on yet. Contact Floats from your account\'s email address (see the Privacy Policy) and your Floats ID will be deleted within 30 days.'
+            : 'Could not delete your Floats ID right now. Try again, or contact Floats (see the Privacy Policy).');
+        }
+      };
+    },
+    v_deleted() {
+      return '<h2>Floats ID deleted</h2><p class="lead">Your account and everything stored with it on Floats\' servers is gone. Thanks for playing.</p>' +
+        '<button class="btn block" data-done>Done</button>';
+    },
+    w_deleted(q) { q('[data-done]').onclick = () => this.finish('cancel'); },
+
+    /* --- terms: players who signed up before they existed ---------- */
+    v_terms(m) {
+      return '<h2>Terms &amp; privacy</h2><p class="lead">Floats now has Terms of Service and a Privacy Policy. Please read them and agree to keep using your Floats ID' +
+        (user ? ' <b>' + esc(handle()) + '</b>' : '') + '.</p>' +
+        '<form data-form novalidate>' + this.ageFields(m.data) + '<p class="err" data-err hidden></p><button class="btn block" type="submit">Agree and continue</button></form>' +
+        '<p class="center" style="margin-top:14px"><button class="link" data-out>Sign out instead</button></p>';
+    },
+    w_terms(q, m) {
+      const err = q('[data-err]');
+      const fail = (t) => { err.textContent = t; err.hidden = false; };
+      this.wireAge(q, m.data);
+      q('[data-out]').onclick = async () => {
+        try { const sb = await client(); await sb.auth.signOut(); } catch (x) { /* ignore */ }
+        await setUser(null);
+        this.finish('signed-out');
+      };
+      q('[data-form]').onsubmit = async (e) => {
+        e.preventDefault();
+        const a = this.checkAge(q);
+        if (a.error) {
+          if (q('#fa').value === 'child') return fail('Floats IDs are for players 13 and older. Please sign out; you can keep playing as a guest. To have this account deleted, contact Floats (see the Privacy Policy).');
+          return fail(a.error);
+        }
+        const btn = q('button[type=submit]'); btn.disabled = true;
+        try { await Legal.accept(a.group); this.finish('agreed'); toast('Thanks! You\'re all set.'); }
+        catch (ex) { btn.disabled = false; fail('Could not save that right now. Try again in a moment.'); }
+      };
     },
 
     async google() {
@@ -840,7 +1163,7 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
   }
 
   window.Floats = {
-    version: '1.1.0',
+    version: '1.2.0',
     LAUNCHER_URL,
     init,
     ready,
@@ -868,6 +1191,17 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
       sync: () => Achievements.push()
     },
     cloud: Cloud,
-    track: { start: (game) => Tracker.start(game) }
+    track: { start: (game) => Tracker.start(game) },
+    privacy: {
+      open: async (view) => {
+        await adoptSession();
+        return new Promise((resolve) => UI.open(view === 'delete' && user ? 'delete' : 'privacy', 'privacy', resolve));
+      },
+      get analytics() { return Consent.analytics(); },
+      get decided() { return Consent.decided(); },
+      setAnalytics: (on) => Consent.set(!!on),
+      banner: () => UI.showConsent()
+    },
+    legal: Object.assign({ version: TERMS_VERSION, ensure: () => Legal.ensure() }, LEGAL)
   };
 })();

@@ -11,8 +11,11 @@ and an **Up next** list of the goals you are closest to. It refreshes when you c
 
 | path | what |
 | --- | --- |
-| `index.html` | the launcher (single file, Supabase JS from the CDN) |
+| `index.html` | the launcher (single file) |
 | `sdk/floats-sdk.js` | **Floats SDK**, the canonical copy. Sign-in page, corner account button, sign-in popup, "sign in or play as a guest" prompt, achievement toasts, cloud saves. Each game ships its own copy (`Repercussions/js/floats-sdk.js`, `Hyperton/public/floats-sdk.js`); update them together. |
+| `sdk/supabase.js` | supabase-js 2 (UMD), served from Floats itself so no CDN sees players' IP addresses. The SDK loads the `supabase.js` next to it, so each game ships a copy too. |
+| `assets/fonts/` | self-hosted fonts (no Google Fonts requests) |
+| `legal/` | **Privacy Policy** and **Terms of Service** (`privacy.html`, `terms.html`) |
 | `admin/` | **Analytics dashboard**, owner only: players, sign-ins, play sessions, time played, guests, devices |
 | `supabase/migrations/` | database schema for cloud saves, achievements and analytics (already applied to the Floats project) |
 
@@ -63,6 +66,15 @@ insert into public.floats_admins (user_id) select id from auth.users where email
 ```
 
 A game can opt out with `Floats.init({ ..., track: false })`.
+
+## Privacy and legal
+
+- **Consent first.** Play statistics only start after the player taps *Allow stats* on the privacy banner (shared by the launcher and every game). *No thanks*, or a browser sending Global Privacy Control, means nothing is tracked. Turning stats off later in *Privacy & data* deletes that device's recorded sessions (`forget_device`).
+- **Privacy & data panel** (`Floats.privacy.open()`): stats on/off, *Download my data* (`export_my_data`, JSON) and *Delete my Floats ID* (`delete_my_account`). It is in every game's account popup, the launcher's Security page, the user menu and the legal pages.
+- **Age and terms.** Sign-up asks for an age group (18+, 13–17 with a parent or guardian's OK, under 13 is refused) and a tick to agree to the Terms and Privacy Policy. Both are saved in `legal_acceptances` when the email is confirmed. Players who signed up earlier are asked once, after they sign in.
+- **Changing the policies.** Edit `legal/privacy.html` / `legal/terms.html`. If players must agree again, set `TERMS_VERSION` in `sdk/floats-sdk.js` to the new date (and sync the game copies).
+- **Contact details.** Fill in the contact email (and, optionally, the operator's name) with `bash legal/set-details.sh 'contact@example.com' 'Name'`.
+- **Retention.** Unconfirmed sign-ups: 24 hours. Play statistics and sign-in records: 13 months (`purge_old_analytics`, daily).
 
 ## Google sign-in
 
