@@ -368,7 +368,7 @@
   /* UI                                                                  */
   /* ------------------------------------------------------------------ */
   const ICONS = {
-    mark: '<path d="M24 3C15 3 9 10 9 19c0 8 6 12 11 16-2 2-5 6-7 11 5-1 9-3 11-5 2 2 6 4 11 5-2-5-5-9-7-11 5-4 11-8 11-16 0-9-6-16-15-16z" fill="currentColor" stroke="none"/><ellipse cx="18.5" cy="18" rx="2.6" ry="3.8" fill="#07060a" stroke="none"/><ellipse cx="29.5" cy="18" rx="2.6" ry="3.8" fill="#07060a" stroke="none"/><ellipse cx="24" cy="26.5" rx="1.8" ry="2.5" fill="#07060a" stroke="none"/>',
+    mark: '<g stroke="none"><rect x="55" y="4" width="10" height="22" rx="5" fill="#FFC93C" stroke="#101935" stroke-width="3"/><path d="M60 22C83 22 98 39 98 59H22C22 39 37 22 60 22Z" fill="#FF3B30"/><path d="M22 59H98C98 80 81 96 60 96C39 96 22 80 22 59Z" fill="#FFF8EC"/><path d="M60 22C83 22 98 39 98 59C98 80 81 96 60 96C39 96 22 80 22 59C22 39 37 22 60 22Z" fill="none" stroke="#101935" stroke-width="4"/><rect x="20" y="54" width="80" height="10" rx="5" fill="#101935"/><path d="M36 46Q39 35 50 30" stroke="#FFF8EC" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/><ellipse cx="47" cy="73" rx="4.5" ry="6" fill="#101935"/><ellipse cx="73" cy="73" rx="4.5" ry="6" fill="#101935"/><path d="M53 83Q60 89 67 83" stroke="#101935" stroke-width="3.5" stroke-linecap="round" fill="none"/></g>',
     trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v2a3 3 0 0 0 4 3M16 6h4v2a3 3 0 0 1-4 3M12 13v4M8 21h8M9 17h6"/>',
     lock: '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>',
@@ -377,20 +377,20 @@
     back: '<path d="M15 5l-7 7 7 7"/>',
     ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>'
   };
-  function icon(n, vb) { return '<svg viewBox="' + (vb || (n === 'mark' ? '0 0 48 48' : '0 0 24 24')) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || ICONS.trophy) + '</svg>'; }
+  function icon(n, vb) { return '<svg viewBox="' + (vb || (n === 'mark' ? '0 0 120 120' : '0 0 24 24')) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || ICONS.trophy) + '</svg>'; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
   const CSS = `
 :host{all:initial}
-*{box-sizing:border-box;margin:0;font-family:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-user-select:text;user-select:text}
+*{box-sizing:border-box;margin:0;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-user-select:text;user-select:text}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;-webkit-user-select:none;user-select:none}
 svg{display:block;width:100%;height:100%}
-.root{--bg:#07060a;--p1:#0e0c14;--p2:#15121e;--p3:#1d182b;--line:#262033;--line2:#3a2f50;--txt:#ece8f6;--mut:#8d84a3;--pur:#8a3ffc;--pur2:#a66bff;--ok:#5be3a3;--err:#ff5d7a;color:var(--txt);font-size:14px;line-height:1.45}
-.cond{font-family:'Barlow Condensed','Arial Narrow',Impact,sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
-.cut{clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
+.root{--bg:#0a1129;--p1:#101935;--p2:#16224a;--p3:#1e2c5a;--line:#27356b;--line2:#3a4a85;--txt:#fff8ec;--mut:#9ca7c9;--pur:#ff3b30;--pur2:#ff6b5e;--ok:#5be3a3;--err:#ff5d7a;color:var(--txt);font-size:14px;line-height:1.45}
+.cond{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.cut{border-radius:12px}
 
 /* corner button */
-.corner{position:fixed;z-index:2147483000;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;background:rgba(14,12,20,.92);border:1px solid var(--line2);border-left:3px solid var(--pur);color:var(--txt);box-shadow:0 8px 28px rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .15s,border-color .15s;max-width:min(260px,calc(100vw - 28px))}
+.corner{position:fixed;z-index:2147483000;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;background:rgba(16,25,53,.92);border:1px solid var(--line2);border-left:3px solid var(--pur);color:var(--txt);box-shadow:0 8px 28px rgba(0,0,0,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .15s,border-color .15s;max-width:min(260px,calc(100vw - 28px))}
 .corner:hover{border-color:var(--pur2);transform:translateY(-2px)}
 .corner.right{right:calc(14px + env(safe-area-inset-right,0px))}
 .corner.left{left:calc(14px + env(safe-area-inset-left,0px))}
@@ -398,7 +398,7 @@ svg{display:block;width:100%;height:100%}
 .corner .av img{width:100%;height:100%;object-fit:cover}
 .corner .av svg{width:22px;height:22px}
 .corner .tx{display:flex;flex-direction:column;min-width:0;text-align:left}
-.corner .tx b{font:700 13px/1.1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.corner .tx b{font:800 12px/1.1 'Baloo 2',system-ui,sans-serif;letter-spacing:0.049em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .corner .tx span{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .corner .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 3px rgba(91,227,163,.18)}
 
@@ -406,7 +406,7 @@ svg{display:block;width:100%;height:100%}
 .nudge{position:fixed;z-index:2147483001;bottom:calc(66px + env(safe-area-inset-bottom,0px));width:min(330px,calc(100vw - 28px));background:var(--p1);border:1px solid var(--line2);border-top:3px solid var(--pur);padding:16px 16px 14px;box-shadow:0 18px 50px rgba(0,0,0,.6);animation:up .28s ease}
 .nudge.right{right:calc(14px + env(safe-area-inset-right,0px))}
 .nudge.left{left:calc(14px + env(safe-area-inset-left,0px))}
-.nudge h4{font:700 17px/1.15 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:0 26px 6px 0}
+.nudge h4{font:800 15px/1.15 'Baloo 2',system-ui,sans-serif;letter-spacing:0.028em;text-transform:uppercase;margin:0 26px 6px 0}
 .nudge p{color:var(--mut);font-size:13px;margin-bottom:14px}
 .nudge .x{position:absolute;top:10px;right:10px;width:22px;height:22px;color:var(--mut)}
 .nudge .row{display:flex;gap:8px;align-items:center}
@@ -417,28 +417,28 @@ svg{display:block;width:100%;height:100%}
 .card{position:relative;width:100%;max-width:410px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--p1);border:1px solid var(--line2);border-top:3px solid var(--pur);box-shadow:0 30px 80px rgba(0,0,0,.7);animation:up .25s ease}
 .card .hd{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .card .hd .mk{width:26px;height:26px;color:var(--pur2)}
-.card .hd .wm{font:700 18px/1 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.3em}
-.card .hd .wm small{font:600 10px 'Barlow',sans-serif;letter-spacing:.18em;color:var(--pur2);border:1px solid var(--line2);padding:2px 6px;margin-left:8px;vertical-align:3px}
+.card .hd .wm{font:800 16px/1 'Baloo 2',system-ui,sans-serif;letter-spacing:0.105em}
+.card .hd .wm small{font:600 10px 'Nunito',sans-serif;letter-spacing:.18em;color:var(--pur2);border:1px solid var(--line2);padding:2px 6px;margin-left:8px;vertical-align:3px}
 .card .hd .sp{flex:1}
 .ibtn{width:30px;height:30px;display:grid;place-items:center;color:var(--mut)}
 .ibtn:hover{color:var(--txt)}
 .ibtn svg{width:18px;height:18px}
 .bd{padding:20px 20px 22px}
-.bd h2{font:700 24px/1.1 'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.bd h2{font:800 22px/1.1 'Baloo 2',system-ui,sans-serif;text-transform:uppercase;letter-spacing:0.017em;margin-bottom:6px}
 .lead{color:var(--mut);margin-bottom:18px}
 .tabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:18px}
-.tabs button{flex:1;padding:10px 0;font:700 13px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button{flex:1;padding:10px 0;font:800 12px 'Baloo 2',system-ui,sans-serif;letter-spacing:0.056em;text-transform:uppercase;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tabs button.on{color:#fff;border-color:var(--pur)}
-label{display:block;font:600 10.5px/1 'Barlow',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:0 0 7px}
+label{display:block;font:600 10.5px/1 'Nunito',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:0 0 7px}
 .f{margin-bottom:14px}
-input{width:100%;height:44px;background:#0a0810;border:1px solid var(--line);border-bottom:2px solid var(--line2);color:var(--txt);padding:0 12px;font:15px 'Barlow',system-ui,sans-serif;outline:0;border-radius:0;-webkit-appearance:none;appearance:none}
-input:focus{border-color:var(--pur);background:#110d1b}
+input{width:100%;height:44px;background:#0c1430;border:1px solid var(--line);border-bottom:2px solid var(--line2);color:var(--txt);padding:0 12px;font:15px 'Nunito',system-ui,sans-serif;outline:0;border-radius:0;-webkit-appearance:none;appearance:none}
+input:focus{border-color:var(--pur);background:#131d40}
 input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Menlo,monospace}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;background:var(--pur);color:#fff;font:700 14px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.16em;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px));transition:background .15s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;background:var(--pur);color:#fff8ec;font:800 13px 'Baloo 2',system-ui,sans-serif;letter-spacing:0.056em;text-transform:uppercase;border-radius:12px;transition:background .15s}
 .btn:hover:not(:disabled){background:var(--pur2)}
 .btn:disabled{opacity:.55;cursor:default}
 .btn.alt{background:var(--p3);color:var(--txt)}
-.btn.alt:hover:not(:disabled){background:#2a2240}
+.btn.alt:hover:not(:disabled){background:#263565}
 .btn.ghost{background:transparent;border:1px solid var(--line2);clip-path:none}
 .btn.ghost:hover:not(:disabled){border-color:var(--pur2);background:var(--p2)}
 .btn.sm{height:34px;padding:0 14px;font-size:12px}
@@ -464,13 +464,13 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
 .status{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--p2);border:1px solid var(--line);font-size:13px;margin-bottom:16px}
 .status i{width:18px;height:18px;flex:none;color:var(--ok)}
 .sec{display:flex;align-items:baseline;justify-content:space-between;margin:4px 0 10px}
-.sec b{font:700 14px 'Barlow Condensed','Arial Narrow',sans-serif;letter-spacing:.16em;text-transform:uppercase}
+.sec b{font:800 13px 'Baloo 2',system-ui,sans-serif;letter-spacing:0.056em;text-transform:uppercase}
 .sec span{color:var(--mut);font-size:12px}
 .bar{height:5px;background:var(--p3);overflow:hidden}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pur),var(--pur2))}
 .ach{display:grid;gap:8px;margin:12px 0 18px}
 .a{display:flex;gap:11px;align-items:center;padding:9px 10px;background:var(--p2);border:1px solid var(--line)}
-.a.got{border-color:rgba(138,63,252,.55);background:linear-gradient(90deg,rgba(138,63,252,.16),var(--p2))}
+.a.got{border-color:rgba(255,59,48,.55);background:linear-gradient(90deg,rgba(255,59,48,.16),var(--p2))}
 .a .ai{width:34px;height:34px;flex:none;display:grid;place-items:center;background:var(--p3);color:var(--mut)}
 .a.got .ai{background:linear-gradient(160deg,var(--pur2),var(--pur));color:#fff}
 .a .ai svg{width:18px;height:18px}
@@ -484,11 +484,11 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
 
 /* toasts */
 .toasts{position:fixed;z-index:2147483003;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:grid;gap:8px;width:min(360px,calc(100vw - 24px));pointer-events:none}
-.toast{display:flex;gap:12px;align-items:center;padding:11px 14px;background:rgba(14,12,20,.96);border:1px solid var(--line2);border-left:3px solid var(--pur2);box-shadow:0 14px 40px rgba(0,0,0,.6);animation:drop .32s cubic-bezier(.2,1.3,.5,1)}
+.toast{display:flex;gap:12px;align-items:center;padding:11px 14px;background:rgba(16,25,53,.96);border:1px solid var(--line2);border-left:3px solid var(--pur2);box-shadow:0 14px 40px rgba(0,0,0,.6);animation:drop .32s cubic-bezier(.2,1.3,.5,1)}
 .toast.out{opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .3s}
 .toast .ti{width:38px;height:38px;flex:none;display:grid;place-items:center;background:linear-gradient(160deg,var(--pur2),var(--pur));color:#fff}
 .toast .ti svg{width:20px;height:20px}
-.toast small{display:block;font:700 10px/1.2 'Barlow',sans-serif;letter-spacing:.2em;color:var(--pur2);text-transform:uppercase}
+.toast small{display:block;font:700 10px/1.2 'Nunito',sans-serif;letter-spacing:.2em;color:var(--pur2);text-transform:uppercase}
 .toast b{display:block;font-size:14.5px;line-height:1.25}
 .toast span{display:block;color:var(--mut);font-size:12px;line-height:1.3}
 .toast.plain{font-size:13px;font-weight:600}
@@ -509,6 +509,12 @@ input.code{letter-spacing:.35em;text-align:center;font:700 24px ui-monospace,Men
       if (this.host) return;
       this.host = document.createElement('floats-overlay');
       this.host.style.cssText = 'position:fixed;inset:auto;z-index:2147483000';
+      // Floats brand fonts (Baloo 2 + Nunito). Fonts must load on the page, not in the shadow root.
+      if (!document.querySelector('link[data-floats-fonts]') && !document.querySelector('link[href*="family=Baloo+2"]')) {
+        const fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.dataset.floatsFonts = '';
+        fl.href = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap';
+        document.head.appendChild(fl);
+      }
       this.shadow = this.host.attachShadow({ mode: 'open' });
       const style = document.createElement('style'); style.textContent = CSS;
       this.root = document.createElement('div'); this.root.className = 'root';
